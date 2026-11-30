@@ -3570,7 +3570,7 @@ body {
    brain rot side keeps its deliberately ugly system fonts.
    ========================================================================== */
 html[data-persona="cool"] {
-  --font-zev: "ZevHeiTC-N Web", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-zev: "ZevHeiTC-N Web", "Zev Hei Fallback", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-grotesk: var(--font-zev);
   --font-serif: var(--font-zev);
   --font-mono-face: var(--font-zev);
@@ -3698,10 +3698,26 @@ dialog.modal-dialog:focus-visible {
   outline: none;
 }
 
-/* text never swaps size when Zev Hei arrives: the fallback is scaled to its
-   x-height until it does */
+/* Text holds still when Zev Hei arrives.
+   - "Zev Hei Fallback" is the system's own Chinese sans with Zev Hei's
+     vertical metrics forced on it (hhea ascent 1160 / descent 288 of 1000),
+     so lines are exactly as tall before and after the swap; without it the
+     fallback's taller lines pushed everything down by ~5px until the font
+     came in.
+   - font-size-adjust uses Zev Hei's x-height (0.543) as a number: "from-font"
+     reads whichever font is in use, which while loading is the fallback
+     itself, so it adjusted nothing. */
+@font-face {
+  font-family: "Zev Hei Fallback";
+  src: local("PingFang TC"), local("PingFangTC-Regular"), local("Microsoft JhengHei"), local("Noto Sans CJK TC"),
+    local("NotoSansCJKtc-Regular"), local("Noto Sans TC"), local("Source Han Sans TC"), local("Helvetica Neue"), local("Arial");
+  font-weight: 100 900;
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
 html[data-persona="cool"] {
-  font-size-adjust: from-font;
+  font-size-adjust: 0.543;
 }
 
 /* balanced short headings, no single-word last lines in running text */

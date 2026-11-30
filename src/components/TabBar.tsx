@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInteractive, useJunkOn } from "@/interactive/store";
 import { T, UI } from "@/lib/i18n";
 import { useT } from "@/lib/useLang";
@@ -43,10 +43,27 @@ export default function TabBar() {
   }, [path]);
 
   // Scrolling down tucks the bar in; scrolling up or reaching the top opens it.
+  // Only the reader's own scrolling counts: a page change scrolls by itself
+  // (back to the top, or to a section), and reacting to that made the bar
+  // shrink and grow again mid-transition, labels and all.
+  const [seenPath, setSeenPath] = useState(path);
+  if (seenPath !== path) {
+    setSeenPath(path);
+    setCompact(false);
+  }
+  const quietUntil = useRef(0);
+  useEffect(() => {
+    quietUntil.current = performance.now() + 900;
+  }, [path]);
   useEffect(() => {
     let last = scrollY;
     const onScroll = () => {
       const y = scrollY;
+      // page changes and anchor jumps: follow along without reacting
+      if (performance.now() < quietUntil.current || Math.abs(y - last) > 400) {
+        last = y;
+        return;
+      }
       if (y < 120) setCompact(false);
       else if (y - last > 12) setCompact(true);
       else if (last - y > 12) setCompact(false);
