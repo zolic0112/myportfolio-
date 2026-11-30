@@ -122,6 +122,7 @@ export class SpaceDogEngine {
   private trans: { steps: number[]; i: number; at: number; fx: Fx; done: () => void } | null = null;
   private lastFi = -1;
   private time = 0;
+  private lastClip = "";
 
   constructor(
     private cv: HTMLCanvasElement,
@@ -820,6 +821,15 @@ export class SpaceDogEngine {
     // waiting for script, so the dog never lags behind its cage.
     const vh = innerHeight;
     this.cv.style.transform = `translate3d(${ox}px,${oy - vh + size}px,0)`;
+    // Never paint past the screen edges: anything wider than the viewport
+    // makes Safari's view-transition snapshot shift the page sideways.
+    const cl = Math.max(0, -ox), cr = Math.max(0, ox + size - innerWidth);
+    const ct = Math.max(0, -oy), cb = Math.max(0, oy + size - vh);
+    const clip = cl || cr || ct || cb ? `inset(${ct}px ${cr}px ${cb}px ${cl}px)` : "";
+    if (clip !== this.lastClip) {
+      this.lastClip = clip;
+      this.cv.style.clipPath = clip;
+    }
 
     // Hit box for grabbing (only live while the dog is free).
     const hx0 = xd + (HIT[0] - G[0]) * this.S;

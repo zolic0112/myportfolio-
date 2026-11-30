@@ -7,6 +7,8 @@ import InteractiveLayer from "@/interactive/InteractiveLayer";
 import Starfield from "@/interactive/Starfield";
 import Parallax from "@/interactive/Parallax";
 import MorphNames from "@/interactive/MorphNames";
+import FontWarmup from "@/interactive/FontWarmup";
+import { fontSlicesFor } from "@/lib/fonts";
 import { getJunk, getProfile } from "@/lib/content";
 import { LANG_SCRIPT, T, UI } from "@/lib/i18n";
 
@@ -32,6 +34,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const [profile, junk] = await Promise.all([getProfile(), getJunk()]);
   const links = profile.links.map((l) => l.url).filter((u): u is string => Boolean(u));
+  // what the first screen shows (Chinese and English, the likeliest
+  // languages): nav, name, title, tagline, the cage's tag, the language switch
+  const firstScreen = [
+    profile.name, profile.title.zh, profile.title.en, profile.tagline.zh, profile.tagline.en,
+    UI.works.zh, UI.contact.zh, UI.home.zh, UI.cageTag.zh, UI.works.en, UI.contact.en, UI.cageTag.en,
+    "PORTFOLIO 0123456789 — // 中日",
+  ].join("");
+  const criticalSlices = fontSlicesFor(firstScreen, 10);
   return (
     // Every visit starts on the cool persona; the dog decides the rest.
     <html
@@ -43,6 +53,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <link rel="stylesheet" href={ZEV_HEI_CSS} />
+        {/* the first screen's text: start these slices with the page */}
+        {criticalSlices.map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
       </head>
       <body className="flex min-h-full flex-col">
         {/* Pick the language before first paint (see lib/i18n). */}
@@ -55,6 +69,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         </div>
         <Parallax />
         <MorphNames />
+        <FontWarmup />
         {/* cool only: a quiet status line, like an instrument that is on */}
         <div className="status-bar cool-only" aria-hidden>
           <span className="live-dot" />

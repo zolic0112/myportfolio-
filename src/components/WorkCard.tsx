@@ -16,6 +16,7 @@ export default function WorkCard({ work, size = "md", glass, className = "", fli
       data-perch
       data-size={size}
       data-flip={flip ? work.slug : undefined}
+      data-glyphs={work.glyphs}
       className={`skin-card group flex flex-col ${glass ? "glass" : ""} ${work.rotOnly ? "rot-only" : ""} ${className}`}
     >
       <div className="skin-titlebar">
