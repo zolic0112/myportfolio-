@@ -3529,28 +3529,6 @@ body {
   100% { opacity: 0; }
 }
 
-/* Filtering the works changes how tall the list is. Everything after it
-   (contact, footer) glides to its new place with the cards instead of
-   jumping there. Only for that transition type (React passes it along). */
-html:active-view-transition-type(works-filter) #contact {
-  view-transition-name: wb-after;
-}
-html:active-view-transition-type(works-filter) .skin-footer {
-  view-transition-name: wb-footer;
-}
-::view-transition-group(wb-after),
-::view-transition-group(wb-footer) {
-  animation-duration: 520ms;
-  animation-timing-function: var(--m-out, ease-out);
-}
-::view-transition-old(wb-after),
-::view-transition-old(wb-footer) {
-  display: none;
-}
-::view-transition-new(wb-after),
-::view-transition-new(wb-footer) {
-  animation: none;
-}
 
 /* An eyebrow whose text is a language stack: the "//" stays beside it and
    the text wraps inside its own column (a hanging indent), instead of the
@@ -3731,5 +3709,35 @@ html[data-persona="cool"] {
 @media (max-width: 639px) {
   html {
     scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ==========================================================================
+   Language switch: the words crossfade in place (html.lang-anim is set for
+   a moment by LangSwitch). Stacked lines (<T stack>) overlap, so old and new
+   fade across each other; other text fades in as it appears. Only during a
+   switch, so the first paint never fades.
+   ========================================================================== */
+html.lang-anim [data-l] {
+  transition: opacity 0.28s var(--m-out, ease-out);
+}
+@starting-style {
+  html.lang-anim [data-l] {
+    opacity: 0;
+  }
+}
+html.lang-anim .t-stack > [data-l] {
+  transition: opacity 0.28s var(--m-out, ease-out), visibility 0.28s;
+}
+html[data-lang="zh"] .t-stack > [data-l]:not([data-l="zh"]),
+html[data-lang="en"] .t-stack > [data-l]:not([data-l="en"]),
+html[data-lang="ja"] .t-stack > [data-l]:not([data-l="ja"]),
+html[data-lang="es"] .t-stack > [data-l]:not([data-l="es"]) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lang-anim [data-l],
+  html.lang-anim .t-stack > [data-l] {
+    transition-duration: 0.12s;
   }
 }

@@ -4,17 +4,18 @@ import type { WorkCard as Work } from "@/lib/content";
 import { T, UI } from "@/lib/i18n";
 import { CATEGORY_LABEL, placeholderHue } from "@/lib/labels";
 
-type Props = { work: Work; size?: "lg" | "md"; glass?: boolean; className?: string };
+type Props = { work: Work; size?: "lg" | "md"; glass?: boolean; className?: string; flip?: boolean };
 
 // One card, two skins: a glass tile on the cool side, a Win95 window on the
 // rot side. data-perch lets the Space Dog stand on its top edge.
-export default function WorkCard({ work, size = "md", glass, className = "" }: Props) {
+export default function WorkCard({ work, size = "md", glass, className = "", flip }: Props) {
   return (
     <Link
       href={`/works/${work.slug}`}
       transitionTypes={["nav-forward"]}
       data-perch
       data-size={size}
+      data-flip={flip ? work.slug : undefined}
       className={`skin-card group flex flex-col ${glass ? "glass" : ""} ${work.rotOnly ? "rot-only" : ""} ${className}`}
     >
       <div className="skin-titlebar">
