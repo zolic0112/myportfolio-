@@ -81,6 +81,17 @@ public/games/               獨立建置的遊戲,用 iframe 嵌入
 
   `--force` 重翻所有未校對的,`--dry` 只列出缺什麼,`--adopt` 把現有翻譯直接登記為「與目前中文一致」(手寫翻譯後用)。M2M100 的品質只算堪用,口語和專有名詞常翻錯,翻完請到後台檢查並勾「已校對」。要換引擎改 `scripts/translate.mjs` 的 `translateText()`,或設 `TRANSLATE_MODEL`。
 
+### 字型(宙黑體)
+
+`public/fonts/zev-hei/zev-site.woff2` 是只收網站用到的字的宙黑體(約 220KB,全站共用一個檔)。`public/fonts/zev-hei/css/` 是完整的分片版,頁面閒置後才掛上,只在遇到沒收錄的字時才下載那一片。內容大量增加新字後,重做一次:
+
+```bash
+pip install fonttools brotli
+python3 scripts/build-site-font.py /path/to/ZevHeiTC-N-VF.otf
+```
+
+原始檔在 https://github.com/chiron-fonts/zev-hei-tc 的 `VAR_OTF/`。
+
 ### 贊助(Premium 訂閱頁)
 
 後台個人資料有兩個連結:國際(Ko-fi)與台灣(綠界)。訂閱頁會列出有填的那幾個讓訪客選;信任制,不驗證付款。

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { rig } from "./cage3d";
 import { SpaceDogEngine, type EngineCallbacks } from "./pet/engine";
-import { J } from "./junk-text";
+import { UI } from "@/lib/i18n";
 import { sound } from "./sound";
 import { on, useInteractive } from "./store";
 
@@ -134,7 +134,7 @@ function Clone({ from, dir, gone }: { from: React.RefObject<SpaceDogEngine | nul
       onPoof: (x, y) => {
         popped = true;
         sound.play("pop");
-        poof(x, y - 30, J.fake[(document.documentElement.dataset.lang as keyof typeof J.fake) || "zh"] ?? J.fake.zh);
+        poof(x, y - 30, UI.fake[(document.documentElement.dataset.lang as keyof typeof UI.fake) || "zh"] ?? UI.fake.zh);
         goneRef.current();
       },
     };

@@ -7,9 +7,12 @@ import { games } from "@/games/registry";
 import { useInteractive, useJunkOn } from "@/interactive/store";
 import { T, UI, type L } from "@/lib/i18n";
 import { placeholderHue } from "@/lib/labels";
-import AdGate from "./AdGate";
+import dynamic from "next/dynamic";
 import ModalDialog from "@/interactive/ModalDialog";
 import { usePresence } from "@/interactive/presence";
+
+// brain rot only: the fake pre-roll ad, loaded when it is first shown
+const AdGate = dynamic(() => import("./AdGate"), { ssr: false });
 
 type Embed =
   | { discriminant: "none"; value: null }

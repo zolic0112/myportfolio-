@@ -3570,7 +3570,7 @@ body {
    brain rot side keeps its deliberately ugly system fonts.
    ========================================================================== */
 html[data-persona="cool"] {
-  --font-zev: "ZevHeiTC-N Web", "Zev Hei Fallback", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-zev: "Zev Hei Site", "ZevHeiTC-N Web", "Zev Hei Fallback", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-grotesk: var(--font-zev);
   --font-serif: var(--font-zev);
   --font-mono-face: var(--font-zev);
@@ -3707,6 +3707,14 @@ dialog.modal-dialog:focus-visible {
    - font-size-adjust uses Zev Hei's x-height (0.543) as a number: "from-font"
      reads whichever font is in use, which while loading is the fallback
      itself, so it adjusted nothing. */
+/* every character the site uses, one file (scripts/build-site-font.py) */
+@font-face {
+  font-family: "Zev Hei Site";
+  src: url("/fonts/zev-hei/zev-site.woff2") format("woff2");
+  font-weight: 200 600;
+  font-style: normal;
+  font-display: fallback;
+}
 @font-face {
   font-family: "Zev Hei Fallback";
   src: local("PingFang TC"), local("PingFangTC-Regular"), local("Microsoft JhengHei"), local("Noto Sans CJK TC"),

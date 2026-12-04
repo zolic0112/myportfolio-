@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useInteractive, useJunkOn } from "@/interactive/store";
 import { nameLang, T, UI } from "@/lib/i18n";
 import { useT } from "@/lib/useLang";
-import { J } from "@/interactive/junk-text";
 import BrandMark from "./BrandMark";
 import LangSwitch from "./LangSwitch";
 
@@ -40,7 +39,7 @@ export default function Nav({ name }: { name: string }) {
           <li><Link href="/#contact" transitionTypes={["nav-back"]}><T v={UI.contact} /></Link></li>
           {junk && (
             <li className="rot-only">
-              <button className="win-button whitespace-nowrap" onClick={openPremium}>{t(J.removeAds)}</button>
+              <button className="win-button whitespace-nowrap" onClick={openPremium}>{t(UI.removeAds)}</button>
             </li>
           )}
           {premium && (

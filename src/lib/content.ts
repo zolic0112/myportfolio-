@@ -40,21 +40,13 @@ export type WorkCard = {
   rotOnly: boolean;
   playable: boolean;
   hasVideo: boolean;
-  /** Every non-ASCII character on the work's page, in all languages: the
-   *  card warms those font slices before you open it (FontWarmup). */
-  glyphs: string;
 };
-
-/** The distinct non-ASCII characters in some text (ASCII is always loaded). */
-export const glyphsOf = (text: string) => [...new Set(text.replace(/[\x00-\x7f]/g, ""))].join("");
 
 export async function getWorks(): Promise<WorkCard[]> {
   const works = await reader.collections.works.all();
-  const bodies = await Promise.all(works.map(async ({ entry }) => JSON.stringify(await entry.body())));
   return works
-    .map((w, i) => ({ ...w, bodyText: bodies[i] }))
     .sort((a, b) => (a.entry.order ?? 0) - (b.entry.order ?? 0))
-    .map(({ slug, entry, bodyText }) => ({
+    .map(({ slug, entry }) => ({
       slug,
       title: withFallback(entry.title, pick(entry.i18n, "title")),
       summary: withFallback(entry.summary, pick(entry.i18n, "summary")),
@@ -67,7 +59,6 @@ export async function getWorks(): Promise<WorkCard[]> {
       rotOnly: entry.rotOnly,
       playable: entry.embed.discriminant !== "none",
       hasVideo: Boolean(entry.video),
-      glyphs: glyphsOf(JSON.stringify([entry.title, entry.summary, entry.role, entry.i18n]) + bodyText),
     }));
 }
 

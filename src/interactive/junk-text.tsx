@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Lang } from "@/lib/i18n";
+import { UI, type Lang } from "@/lib/i18n";
 
 // Every line of brain rot junk, in all four languages. These are jokes, so
 // they are localised by hand, not translated: each language gets the same
@@ -11,7 +11,7 @@ type S = R<string>;
 
 export const J = {
   // ---- shared
-  close: { zh: "關閉", en: "Close", ja: "閉じる", es: "Cerrar" } as S,
+  close: UI.close as S,
   reallyClose: { zh: "真的關閉", en: "Really close", ja: "本当に閉じる", es: "Cerrar de verdad" } as S,
   ok: { zh: "確定", en: "OK", ja: "OK", es: "Aceptar" } as S,
   cancel: { zh: "取消", en: "Cancel", ja: "キャンセル", es: "Cancelar" } as S,
@@ -259,8 +259,8 @@ export const J = {
   } as S,
   mute: { zh: "🔊 靜音", en: "🔊 Mute", ja: "🔊 ミュート", es: "🔊 Silenciar" } as S,
   unmute: { zh: "🔇 開聲音", en: "🔇 Sound on", ja: "🔇 音を出す", es: "🔇 Activar sonido" } as S,
-  removeAds: { zh: "💎 去除廣告", en: "💎 Remove ads", ja: "💎 広告を消す", es: "💎 Quitar anuncios" } as S,
-  fake: { zh: "假的!", en: "FAKE!", ja: "ニセモノ!", es: "¡FALSO!" } as S,
+  removeAds: UI.removeAds as S,
+  fake: UI.fake as S,
 
   // ---- burger ad before a game
   burgerBig: { zh: "🍔 超級漢堡 🍔", en: "🍔 MEGA BURGER 🍔", ja: "🍔 スーパーバーガー 🍔", es: "🍔 SÚPER BURGER 🍔" } as S,

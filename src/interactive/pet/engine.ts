@@ -406,6 +406,14 @@ export class SpaceDogEngine {
   // ---------------------------------------------------------------- update
 
   private frame = (now: number) => {
+    // In its cage and settled, the dog is only breathing and glancing about:
+    // half the frame rate looks the same and halves the work (and battery).
+    // Anything lively (a jump, a persona change, a grab, being loose) runs
+    // at full rate.
+    if (this.mode === "caged" && !this.airborne && !this.trans && now - this.last < 30) {
+      this.raf = requestAnimationFrame(this.frame);
+      return;
+    }
     const dt = clamp((now - this.last) / 1000, 0.001, 0.033);
     this.last = now;
     this.time += dt;
