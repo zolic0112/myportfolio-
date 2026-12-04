@@ -33,11 +33,11 @@ export default function WorkCard({ work, size = "md", glass, className = "", fli
             src={work.cover}
             alt=""
             fill
-            className="object-cover"
+            className="card-art object-cover"
             sizes={size === "lg" ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
           />
         ) : (
-          <div className="ph" style={{ "--h": placeholderHue(work.slug) } as React.CSSProperties}>
+          <div className="card-art ph" style={{ "--h": placeholderHue(work.slug) } as React.CSSProperties}>
             <span><T v={work.title} /></span>
           </div>
         )}

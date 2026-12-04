@@ -3,24 +3,24 @@
 import { useEffect } from "react";
 import { useInteractive } from "./store";
 
-// Cool side only: the page content leans a few pixels against the pointer,
-// the heading most, so it reads as floating in front of the sky. Uses the
-// standalone `translate` property so the cards' own hover transform still
-// works. It also tells each card where the pointer is (--mx / --my, in the
-// card's own pixels) so the rim highlight can follow it like light on a glass
-// edge. Off for touch, reduced motion and the rot persona.
+// Cool side only, decorative depth: nothing you read moves. Headings, text
+// and the cards themselves stay put (they used to lean against the pointer,
+// the heading by over 20px corner to corner, which made them hard to read).
+// What shifts is the art inside each card's cover: it slides a few pixels
+// behind the card's frame, like a view through a window, while the frame
+// and its title hold still. The sky has its own parallax (Starfield / CSS).
+// It also tells each card where the pointer is (--mx / --my, in the card's
+// own pixels) so the rim highlight can follow it like light on a glass edge.
+// Off for touch, reduced motion and the rot persona.
 
-const LAYERS: [className: string, px: number][] = [
-  ["skin-h1", 12],
-  ["skin-lede", 7],
-  ["skin-card", 5],
-];
+const ART_PX = 7;
 
 export default function Parallax() {
   useEffect(() => {
     if (matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // live collections: they follow client-side navigation without re-querying
-    const sets = LAYERS.map(([c, px]) => [document.getElementsByClassName(c), px] as const);
+    const art = document.getElementsByClassName("card-art");
+    const cards = document.getElementsByClassName("skin-card");
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0, last = 0;
     const REACH = 280; // px: the rim light's radius
     let rects: DOMRect[] | null = null;
@@ -30,18 +30,17 @@ export default function Parallax() {
     };
 
     const apply = (clear: boolean) => {
-      for (const [els, px] of sets) {
-        for (let i = 0; i < els.length; i++) {
-          // alternate cards sit at slightly different depths
-          const d = px * (px === 5 && i % 2 ? 1.5 : 1);
-          const el = els[i] as HTMLElement;
-          el.style.translate = clear ? "" : `${(-x * d).toFixed(2)}px ${(-y * d).toFixed(2)}px`;
-          if (clear) {
-            el.style.removeProperty("--mx");
-            el.style.removeProperty("--my");
-          }
-        }
+      for (let i = 0; i < art.length; i++) {
+        // alternate covers sit at slightly different depths
+        const d = ART_PX * (i % 2 ? 1.4 : 1);
+        (art[i] as HTMLElement).style.translate = clear ? "" : `${(-x * d).toFixed(2)}px ${(-y * d).toFixed(2)}px`;
       }
+      if (clear)
+        for (let i = 0; i < cards.length; i++) {
+          const el = cards[i] as HTMLElement;
+          el.style.removeProperty("--mx");
+          el.style.removeProperty("--my");
+        }
     };
     const tick = (now: number) => {
       // time-based easing, so it settles just as fast on a slow display
@@ -60,7 +59,6 @@ export default function Parallax() {
       // Rim light: only cards within reach of the light get repainted (every
       // repaint re-blurs the glass behind them), and their boxes are measured
       // once per scroll or resize instead of on every pointer move.
-      const cards = sets[2][0];
       if (!rects || rects.length !== cards.length) {
         rects = [];
         for (let i = 0; i < cards.length; i++) rects.push((cards[i] as HTMLElement).getBoundingClientRect());
