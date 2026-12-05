@@ -72,50 +72,117 @@ html {
 }
 
 /* ---------- page scrollbar ----------
-   Cool side: a thin cool-grey thumb on a see-through track, so the starfield
-   runs to the edge (the thumb keeps >3:1 against the dark page). Brain rot
-   side: a full-width navy-on-grey Win95 bar. scrollbar-color is inherited,
-   so inner scrollers follow along; it is never transitioned (WebKit flickers). */
-html {
-  --scrollbar-thumb: #6d7182;
-  --scrollbar-track: transparent;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-html[data-persona="rot"] {
-  --scrollbar-thumb: #000080;
-  --scrollbar-track: #c0c0c0;
-  scrollbar-width: auto;
-}
-@media (prefers-contrast: more) {
-  html[data-persona="cool"] {
-    --scrollbar-thumb: #fff;
-  }
-}
-/* browsers without scrollbar-color (older Safari) */
-@supports not (scrollbar-color: auto) {
+   The standard scrollbar-color/-width only take two flat colours, which can't
+   draw a glass pill or a bevelled Win95 bar with arrow buttons. So Chrome,
+   Edge and Safari get the ::-webkit-scrollbar parts (they only apply while
+   scrollbar-color stays `auto`, so it is never set on html there), and
+   Firefox, which has no such parts, gets the standard colours instead.
+   Nothing here is transitioned (WebKit flickers on scrollbar changes). */
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
   html {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.42) transparent;
+  }
+  html[data-persona="rot"] {
     scrollbar-width: auto;
+    scrollbar-color: #c0c0c0 #e4e4e4;
   }
-  html::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+}
+
+/* Cool side: an iOS-style frosted pill floating on a see-through track,
+   inset from the edge, that firms up under the pointer. */
+html[data-persona="cool"]::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+}
+html[data-persona="cool"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-persona="cool"]::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(220 225 245 / 0.3)) padding-box;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+html[data-persona="cool"]::-webkit-scrollbar-thumb:hover {
+  border-width: 3px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.68), rgb(225 230 250 / 0.46)) padding-box;
+}
+html[data-persona="cool"]::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(230 235 255 / 0.62)) padding-box;
+}
+html[data-persona="cool"]::-webkit-scrollbar-button,
+html[data-persona="cool"]::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+/* Brain rot side: the real Win95 thing. Chunky 17px bar, dithered track,
+   bevelled grey block thumb, and bevelled arrow buttons at both ends. */
+html[data-persona="rot"]::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+html[data-persona="rot"]::-webkit-scrollbar-track {
+  background-color: #c0c0c0;
+  background-image: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0);
+  background-size: 2px 2px;
+}
+html[data-persona="rot"]::-webkit-scrollbar-thumb,
+html[data-persona="rot"]::-webkit-scrollbar-button:single-button {
+  background-color: #c0c0c0;
+  border-radius: 0;
+  box-shadow:
+    inset -1px -1px #000,
+    inset 1px 1px #dfdfdf,
+    inset -2px -2px #808080,
+    inset 2px 2px #fff;
+}
+html[data-persona="rot"]::-webkit-scrollbar-thumb {
+  min-height: 24px;
+}
+html[data-persona="rot"]::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 7px 4px;
+}
+html[data-persona="rot"]::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+html[data-persona="rot"]::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E");
+}
+html[data-persona="rot"]::-webkit-scrollbar-button:single-button:active {
+  background-position: calc(50% + 1px) calc(50% + 1px);
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #808080;
+}
+html[data-persona="rot"]::-webkit-scrollbar-button:double-button,
+html[data-persona="rot"]::-webkit-scrollbar-button:horizontal {
+  display: none;
+}
+html[data-persona="rot"]::-webkit-scrollbar-corner {
+  background: #c0c0c0;
+}
+
+/* high contrast: a solid white pill instead of frosted glass */
+@media (prefers-contrast: more) {
+  html[data-persona="cool"]::-webkit-scrollbar-thumb,
+  html[data-persona="cool"]::-webkit-scrollbar-thumb:hover {
+    background: #fff padding-box;
   }
-  html::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border-radius: 10px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
-  }
-  html::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
-  }
-  html[data-persona="rot"]::-webkit-scrollbar {
-    width: 16px;
-  }
-  html[data-persona="rot"]::-webkit-scrollbar-thumb {
-    border-radius: 0;
-    border: 2px outset #fff;
+  @supports not selector(::-webkit-scrollbar) {
+    html[data-persona="cool"] {
+      scrollbar-color: #fff transparent;
+    }
   }
 }
 body {
