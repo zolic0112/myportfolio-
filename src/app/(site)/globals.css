@@ -70,6 +70,54 @@
 html {
   background: var(--bg);
 }
+
+/* ---------- page scrollbar ----------
+   Cool side: a thin cool-grey thumb on a see-through track, so the starfield
+   runs to the edge (the thumb keeps >3:1 against the dark page). Brain rot
+   side: a full-width navy-on-grey Win95 bar. scrollbar-color is inherited,
+   so inner scrollers follow along; it is never transitioned (WebKit flickers). */
+html {
+  --scrollbar-thumb: #6d7182;
+  --scrollbar-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+html[data-persona="rot"] {
+  --scrollbar-thumb: #000080;
+  --scrollbar-track: #c0c0c0;
+  scrollbar-width: auto;
+}
+@media (prefers-contrast: more) {
+  html[data-persona="cool"] {
+    --scrollbar-thumb: #fff;
+  }
+}
+/* browsers without scrollbar-color (older Safari) */
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
+  }
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  html[data-persona="rot"]::-webkit-scrollbar {
+    width: 16px;
+  }
+  html[data-persona="rot"]::-webkit-scrollbar-thumb {
+    border-radius: 0;
+    border: 2px outset #fff;
+  }
+}
 body {
   background: var(--bg);
   color: var(--fg);
