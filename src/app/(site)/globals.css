@@ -3897,3 +3897,80 @@ html[data-lang="es"] .t-stack > [data-l]:not([data-l="es"]) {
     scale: 1.06;
   }
 }
+
+/* ==========================================================================
+   Cool side: liquid glass lighting.
+   The lighting recipe of the Liquid Glass kit's shader
+   (github.com/bilalgursen/liquid-glass, MIT), redone in CSS on our own glass,
+   with no WebGL. In its terms:
+     bezel shine   a bright line on the very edge, lit from the upper left,
+                   its echo on the lower right, fading at the corners between
+     top reflection a soft sheen over the top of the pane
+     fresnel       a faint glow just inside the rim
+     caustic       warm light (1, .92, .86) gathering inside the bottom edge
+     outline       a dark hairline on the very edge, so the pane holds its
+                   shape on any backdrop
+   ========================================================================== */
+html[data-persona="cool"] {
+  --rim-clear:
+    linear-gradient(135deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.3) 100%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.08) 20%, rgb(255 255 255 / 0.03) 78%, rgb(255 255 255 / 0.18) 100%);
+  --rim-faint:
+    linear-gradient(135deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.16) 100%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0.05) 18%, rgb(255 255 255 / 0.02) 80%, rgb(255 255 255 / 0.1) 100%);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.075) 0%, rgb(255 255 255 / 0.02) 38%, transparent 60%);
+  --glass-light:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.06),
+    inset 0 0 16px rgb(255 255 255 / 0.03),
+    inset 0 -7px 12px -9px rgb(255 235 219 / 0.3),
+    0 0 0 0.5px rgb(0 0 0 / 0.3);
+  --glass-light-up:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.09),
+    inset 0 0 18px rgb(255 255 255 / 0.045),
+    inset 0 -8px 14px -9px rgb(255 235 219 / 0.42),
+    0 0 0 0.5px rgb(0 0 0 / 0.3);
+}
+
+/* floating controls */
+html[data-persona="cool"] :is(.skin-nav nav, .skin-btn.ghost, .cage-tag, .tab-track) {
+  background: var(--glass-sheen), rgb(255 255 255 / 0.05);
+  box-shadow: var(--glass-light), 0 10px 30px -12px rgb(0 0 0 / 0.55);
+}
+html[data-persona="cool"] .skin-btn.ghost:hover {
+  box-shadow: var(--glass-light-up), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+}
+
+/* cards and panels: the same light, quieter, and the cursor spotlight kept */
+html[data-persona="cool"] :is(.skin-card, .skin-panel) {
+  background:
+    radial-gradient(380px circle at var(--mx) var(--my), rgb(255 255 255 / 0.05), transparent 65%),
+    var(--glass-sheen),
+    rgb(255 255 255 / 0.035);
+  box-shadow: var(--glass-light), 0 24px 50px -28px rgb(0 0 0 / 0.7);
+}
+html[data-persona="cool"] .skin-card:hover {
+  box-shadow: var(--glass-light-up), 0 34px 60px -28px rgb(0 0 0 / 0.8);
+}
+@media (pointer: coarse) {
+  html[data-persona="cool"] :is(.skin-card, .skin-panel) {
+    background: var(--glass-sheen), rgb(255 255 255 / 0.045);
+  }
+}
+
+/* the raised lens in segmented controls: lang switch, filters, phone tabs */
+html[data-persona="cool"] .skin-chip[aria-pressed="true"],
+html[data-persona="cool"][data-lang="zh"] .lang-switch [data-set="zh"],
+html[data-persona="cool"][data-lang="en"] .lang-switch [data-set="en"],
+html[data-persona="cool"][data-lang="ja"] .lang-switch [data-set="ja"],
+html[data-persona="cool"][data-lang="es"] .lang-switch [data-set="es"],
+html[data-persona="cool"] .tab-thumb {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 60%),
+    rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.75),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.2),
+    inset 0 -4px 7px -5px rgb(255 235 219 / 0.45),
+    0 0 0 0.5px rgb(0 0 0 / 0.25),
+    0 2px 8px rgb(0 0 0 / 0.3);
+}
