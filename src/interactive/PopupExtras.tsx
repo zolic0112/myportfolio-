@@ -116,6 +116,9 @@ export function Reels({ urls }: { urls: string[] }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const drag = useRef<number | null>(null);
   const wheelAt = useRef(0);
+  // Paused by a tap; the player tells us its real state, so this stays true
+  // to what is on screen (a new video starts playing again by itself).
+  const [paused, setPaused] = useState(false);
 
   const go = useCallback((d: number) => setI((v) => (v + d + ids.length) % ids.length), [ids.length]);
 
@@ -126,6 +129,7 @@ export function Reels({ urls }: { urls: string[] }) {
       try {
         const m = JSON.parse(e.data);
         if (m.event === "onError" || (m.event === "onStateChange" && m.info === 0)) go(1);
+        else if (m.event === "onStateChange" && (m.info === 1 || m.info === 2)) setPaused(m.info === 2);
       } catch {}
     };
     addEventListener("message", onMsg);
@@ -146,7 +150,15 @@ export function Reels({ urls }: { urls: string[] }) {
   const id = ids[i % ids.length];
   const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
 
+  const command = (func: string) =>
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1, channel: "widget" }), "*");
+  const togglePause = () => {
+    command(paused ? "playVideo" : "pauseVideo");
+    setPaused(!paused);
+  };
+
   const listen = () => {
+    setPaused(false);
     const w = frame.current?.contentWindow;
     w?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
     for (const ev of ["onError", "onStateChange"])
@@ -161,9 +173,21 @@ export function Reels({ urls }: { urls: string[] }) {
         className="reels-touch"
         onPointerDown={(e) => (drag.current = e.clientY)}
         onPointerUp={(e) => {
-          const dy = drag.current === null ? 0 : e.clientY - drag.current;
+          if (drag.current === null) return;
+          const dy = e.clientY - drag.current;
           drag.current = null;
           if (Math.abs(dy) > 40) go(dy < 0 ? 1 : -1);
+          // a tap (no swipe) pauses and resumes, like any short-video app
+          else if (Math.abs(dy) < 10) togglePause();
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={t(paused ? J.playVideo : J.pauseVideo)}
+        onKeyDown={(e) => {
+          if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            togglePause();
+          }
         }}
         onWheel={(e) => {
           if (Math.abs(e.deltaY) < 20 || e.timeStamp - wheelAt.current < 500) return;
@@ -171,6 +195,7 @@ export function Reels({ urls }: { urls: string[] }) {
           go(e.deltaY > 0 ? 1 : -1);
         }}
       />
+      {paused && <span className="reels-paused" aria-hidden>▶</span>}
       <div className="reels-nav">
         <button className="win-button" onClick={() => go(-1)} aria-label={t(J.prevVideo)}>▲</button>
         <button className="win-button" onClick={() => go(1)} aria-label={t(J.nextVideo)}>▼</button>

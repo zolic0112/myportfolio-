@@ -1019,7 +1019,22 @@ html.grabbing * {
   position: absolute;
   inset: 0;
   touch-action: none;
-  cursor: ns-resize;
+  cursor: pointer;
+}
+.reels-touch:focus-visible {
+  outline: 3px dashed #ff00ff;
+  outline-offset: -3px;
+}
+/* tapped to pause: a big play sign, like any short-video app */
+.reels-paused {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 64px;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
 }
 .reels-nav {
   position: absolute;
