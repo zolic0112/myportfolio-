@@ -18,6 +18,12 @@
 // longer matches, the unreviewed translation is redone. A field with no
 // record yet is treated as stale too. Reviewed languages are left alone but
 // listed in the log when their Chinese has changed, so you know to re-check.
+//
+// It also remembers a hash of the text it wrote ("…:out"). If an unreviewed
+// translation no longer matches that, something replaced it, usually a save
+// from a Keystatic tab opened before the last machine translation, which
+// writes the old text back. That field is translated again. Edit a
+// translation by hand? Tick 已校對 so it is kept.
 // The site only ever reads the saved text, so layout is unaffected.
 //
 // Engine: M2M100 (418M, MIT licence), an open model that runs locally through
@@ -80,15 +86,21 @@ async function fillEntry(name, data, source) {
   const todo = {};
   for (const lang of LANGS) {
     const t = (data.i18n[lang] ??= {});
-    for (const k of Object.keys(source)) if (source[k]) seen.add(`${name}:${lang}:${k}`);
-    const stale = (k) => sources[`${name}:${lang}:${k}`] !== hash(source[k]);
+    for (const k of Object.keys(source)) if (source[k]) seen.add(`${name}:${lang}:${k}`).add(`${name}:${lang}:${k}:out`);
+    const out = (k) => sources[`${name}:${lang}:${k}:out`];
+    const stale = (k) =>
+      sources[`${name}:${lang}:${k}`] !== hash(source[k]) || (t[k] != null && out(k) != null && out(k) !== hash(t[k]));
     if (t.reviewed) {
       const changedSrc = Object.keys(source).filter((k) => source[k] && t[k] && sources[`${name}:${lang}:${k}`] && stale(k));
       if (changedSrc.length) console.log(`${name}: ${lang} is marked reviewed, but its Chinese changed (${changedSrc.join(", ")}). Re-check it in /keystatic.`);
       continue;
     }
     if (ADOPT) {
-      for (const k of Object.keys(source)) if (source[k] && t[k]) sources[`${name}:${lang}:${k}`] ??= hash(source[k]);
+      for (const k of Object.keys(source)) {
+        if (!source[k] || !t[k]) continue;
+        sources[`${name}:${lang}:${k}`] ??= hash(source[k]);
+        sources[`${name}:${lang}:${k}:out`] = hash(t[k]);
+      }
       continue;
     }
     const missing = Object.keys(source).filter((k) => source[k] && (FORCE || !t[k] || stale(k)));
@@ -103,6 +115,7 @@ async function fillEntry(name, data, source) {
       const src = String(source[k]);
       data.i18n[lang][k] = needsTranslation(src) ? await translateText(src, lang) : src;
       sources[`${name}:${lang}:${k}`] = hash(src);
+      sources[`${name}:${lang}:${k}:out`] = hash(data.i18n[lang][k]);
     }
     data.i18n[lang].reviewed = false;
   }
