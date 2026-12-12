@@ -51,19 +51,85 @@ const seen = new Set();
 const hash = (s) => crypto.createHash("sha1").update(String(s).trim()).digest("hex").slice(0, 12);
 
 let pipe;
-/** Translate one piece of Chinese text. Paragraphs go through one at a time. */
-async function translateText(text, lang) {
+async function model() {
   if (!pipe) {
     console.log(`Loading ${MODEL}…`);
     const { pipeline } = await import("@huggingface/transformers");
     pipe = await pipeline("translation", MODEL, { dtype: "q8" });
   }
+  return pipe;
+}
+
+const CJK = /[㐀-鿿]/;
+const LETTER = /\p{L}/u;
+
+// A model like this one, given a long run of text, tends to get stuck and
+// repeat a phrase until it runs out of room ("line line line…"). So text is
+// cut into sentences, each sentence gets a token budget in proportion to its
+// length, repetition is penalised, and an output that still loops is retried
+// more strictly and finally has the loop collapsed.
+const LOOP = /(\S.{0,40}?)(?:[\s,、，.。]*\1){2,}/su;
+const looks_stuck = (src, out) => LOOP.test(out) || out.length > src.length * 8 + 40;
+
+async function translateSentence(text, from, lang) {
+  const p = await model();
+  const budget = Math.min(400, Math.ceil(text.length * (from === "zh" ? 3 : 1.6)) + 16);
+  for (const opts of [
+    { repetition_penalty: 1.2, no_repeat_ngram_size: 4 },
+    { repetition_penalty: 1.5, no_repeat_ngram_size: 3, num_beams: 2 },
+  ]) {
+    const [r] = await p(text, { src_lang: from, tgt_lang: lang, max_new_tokens: budget, ...opts });
+    const out = r.translation_text.trim();
+    if (!looks_stuck(text, out)) return out;
+  }
+  const [r] = await p(text, { src_lang: from, tgt_lang: lang, max_new_tokens: budget, repetition_penalty: 1.5, no_repeat_ngram_size: 3 });
+  let out = r.translation_text.trim();
+  while (LOOP.test(out)) out = out.replace(LOOP, "$1");
+  return out;
+}
+
+// Sentences (and bullet lines) of one paragraph. Runs of two or more spaces
+// count as breaks too: pasted text often uses them between paragraphs.
+const sentences = (para) =>
+  para
+    .split(/(?<=[。！？!?；;])\s*|(?<=[.](?=\s))\s+|\s{2,}|\s*\n\s*|\s+(?=[\u{1F300}-\u{1FAFF}☀-➿])/u)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+/**
+ * Translate one piece of text (Chinese, possibly mixed with English) into
+ * `lang`. Chinese sentences go from Chinese; English-only sentences go from
+ * English, and stay as they are for English. When the text is written in
+ * both languages (a sizeable share of it in English-only sentences: the
+ * author's own English version), English gets just that English, and the
+ * other languages are translated from just the Chinese, so nothing appears
+ * twice.
+ */
+async function translateText(text, lang) {
+  const paras = text
+    .split(/\n\s*\n/)
+    .map((p) => sentences(p))
+    .filter((p) => p.length);
+  const all = paras.flat();
+  const chars = (xs) => xs.reduce((n, x) => n + x.replace(/\s/g, "").length, 0);
+  const latinOnly = all.filter((x) => LETTER.test(x) && !CJK.test(x));
+  const withCjk = all.filter((x) => CJK.test(x));
+  const bilingual = withCjk.length > 0 && latinOnly.length > 0 && chars(latinOnly) >= 0.3 * chars(all);
+
   const out = [];
-  for (const para of text.split(/\n\s*\n/)) {
-    const line = para.replace(/\s*\n\s*/g, " ").trim();
-    if (!line) continue;
-    const [r] = await pipe(line, { src_lang: "zh", tgt_lang: lang, max_new_tokens: 400 });
-    out.push(r.translation_text.trim());
+  for (const para of paras) {
+    const done = [];
+    for (const s of para) {
+      const cjk = CJK.test(s);
+      if (bilingual) {
+        if (lang === "en" ? cjk : !cjk) continue; // the other language's copy
+        if (!LETTER.test(s)) continue; // separators such as "-"
+      }
+      if (cjk) done.push(await translateSentence(s, "zh", lang));
+      else if (LETTER.test(s) && lang !== "en") done.push(await translateSentence(s, "en", lang));
+      else done.push(s);
+    }
+    if (done.length) out.push(done.join(lang === "ja" ? "" : " "));
   }
   return out.join("\n\n");
 }
@@ -77,6 +143,7 @@ const plain = (md) =>
     .replace(/\{%[^%]*%\}/g, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\\$/gm, "")
     .replace(/[*_`#>]/g, "")
     .trim();
 
