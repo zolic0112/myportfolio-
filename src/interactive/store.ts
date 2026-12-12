@@ -109,7 +109,8 @@ export const useInteractive = create<State>((set, get) => ({
     if (get().phase !== "caged") return;
     // This click is the user gesture that unlocks audio for the visit.
     sound.unlock();
-    set({ phase: "escaping" });
+    // A fresh escape is a fresh round: "I give up" only lasted for the last one.
+    set({ phase: "escaping", gaveUp: false });
     emit("release");
     sound.play("pop");
     setTimeout(() => {
