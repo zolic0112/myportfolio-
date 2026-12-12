@@ -228,6 +228,7 @@ export const J = {
   prevVideo: { zh: "上一支", en: "Previous", ja: "前へ", es: "Anterior" } as S,
   nextVideo: { zh: "下一支", en: "Next", ja: "次へ", es: "Siguiente" } as S,
   pauseVideo: { zh: "暫停", en: "Pause", ja: "一時停止", es: "Pausar" } as S,
+  tapForSound: { zh: "🔇 點一下開聲音", en: "🔇 Tap for sound", ja: "🔇 タップで音声オン", es: "🔇 Toca para activar el sonido" } as S,
   playVideo: { zh: "播放", en: "Play", ja: "再生", es: "Reproducir" } as S,
   share: { zh: "分享", en: "Share", ja: "共有", es: "Compartir" } as S,
 

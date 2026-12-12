@@ -107,6 +107,10 @@ function ytId(url: string) {
  * site plays a hand-kept list one video at a time. Only the current video is
  * loaded. A deleted/blocked video (player error) or the end of a video skips
  * to the next one.
+ *
+ * Phones only autoplay muted video, so there every video starts muted and
+ * plays at once; the first tap turns the sound on (unless the site's sound is
+ * off), and later videos are unmuted as soon as they start.
  */
 export function Reels({ urls }: { urls: string[] }) {
   const t = useT();
@@ -119,6 +123,15 @@ export function Reels({ urls }: { urls: string[] }) {
   // Paused by a tap; the player tells us its real state, so this stays true
   // to what is on screen (a new video starts playing again by itself).
   const [paused, setPaused] = useState(false);
+  const [phone] = useState(() => matchMedia("(pointer: coarse)").matches);
+  const [phoneSound, setPhoneSound] = useState(false);
+  const soundRef = useRef(false);
+  useEffect(() => {
+    soundRef.current = phone && phoneSound && !muted;
+  }, [phone, phoneSound, muted]);
+
+  const command = (func: string) =>
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1, channel: "widget" }), "*");
 
   const go = useCallback((d: number) => setI((v) => (v + d + ids.length) % ids.length), [ids.length]);
 
@@ -129,7 +142,10 @@ export function Reels({ urls }: { urls: string[] }) {
       try {
         const m = JSON.parse(e.data);
         if (m.event === "onError" || (m.event === "onStateChange" && m.info === 0)) go(1);
-        else if (m.event === "onStateChange" && (m.info === 1 || m.info === 2)) setPaused(m.info === 2);
+        else if (m.event === "onStateChange" && (m.info === 1 || m.info === 2)) {
+          setPaused(m.info === 2);
+          if (m.info === 1 && soundRef.current) command("unMute");
+        }
       } catch {}
     };
     addEventListener("message", onMsg);
@@ -148,11 +164,17 @@ export function Reels({ urls }: { urls: string[] }) {
 
   if (!ids.length) return <p>{t(J.noVideos)}</p>;
   const id = ids[i % ids.length];
-  const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+  const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${muted || phone ? 1 : 0}&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
 
-  const command = (func: string) =>
-    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1, channel: "widget" }), "*");
+  const needsTap = phone && !phoneSound && !muted;
   const togglePause = () => {
+    // phones: the first tap is "sound on", and keeps it playing
+    if (needsTap) {
+      setPhoneSound(true);
+      command("unMute");
+      command("playVideo");
+      return;
+    }
     command(paused ? "playVideo" : "pauseVideo");
     setPaused(!paused);
   };
@@ -182,7 +204,7 @@ export function Reels({ urls }: { urls: string[] }) {
         }}
         role="button"
         tabIndex={0}
-        aria-label={t(paused ? J.playVideo : J.pauseVideo)}
+        aria-label={t(needsTap ? J.tapForSound : paused ? J.playVideo : J.pauseVideo)}
         onKeyDown={(e) => {
           if (e.key === " " || e.key === "Enter") {
             e.preventDefault();
@@ -196,6 +218,7 @@ export function Reels({ urls }: { urls: string[] }) {
         }}
       />
       {paused && <span className="reels-paused" aria-hidden>▶</span>}
+      {needsTap && !paused && <span className="reels-unmute" aria-hidden>{t(J.tapForSound)}</span>}
       <div className="reels-nav">
         <button className="win-button" onClick={() => go(-1)} aria-label={t(J.prevVideo)}>▲</button>
         <button className="win-button" onClick={() => go(1)} aria-label={t(J.nextVideo)}>▼</button>

@@ -1054,6 +1054,29 @@ html.grabbing * {
   color: rgb(255 255 255 / 0.85);
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
 }
+/* phones: the video starts muted; this asks for the tap that turns sound on */
+.reels-unmute {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  padding: 6px 12px;
+  white-space: nowrap;
+  font: bold 13px/1.2 "Comic Sans MS", "Comic Sans", cursive;
+  color: #000;
+  background: #ffff00;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #ff00ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reels-unmute {
+    animation: reels-nudge 1s steps(2) infinite;
+  }
+}
+@keyframes reels-nudge {
+  50% { scale: 1.08; }
+}
 .reels-nav {
   position: absolute;
   left: 6px;
