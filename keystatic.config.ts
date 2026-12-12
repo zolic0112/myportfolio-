@@ -97,12 +97,14 @@ export default config({
         memes: fields.array(
           fields.image({
             label: "迷因圖",
-            directory: "public/images/memes",
-            publicPath: "/images/memes/",
+            // Keystatic adds the field's own name ("memes") as a folder, so
+            // this lands in public/images/memes/, served at /images/memes/.
+            directory: "public/images",
+            publicPath: "/images/",
           }),
           {
             label: "迷因圖",
-            description: "會出現在迷因彈窗裡,網站會自動加上 deep-fried 效果。清單是空的就不會出現。注意版權。",
+            description: "會出現在迷因彈窗裡,其中一部分會自動加上 deep-fried 效果。清單是空的就不會出現。注意版權。",
           },
         ),
         gifs: fields.array(
