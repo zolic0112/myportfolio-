@@ -151,6 +151,8 @@ export default config({
         role: fields.text({ label: "角色", description: "例如:企劃、美術、程式" }),
         cover: fields.image({
           label: "封面圖",
+          description:
+            "可以留空:會自動用下方圖片集的第一張當封面(拖曳圖片集排序就能換)。另外上傳也可以,和圖片集重複的同一張圖只會出現一次。",
           directory: "public/images/works",
           publicPath: "/images/works/",
         }),

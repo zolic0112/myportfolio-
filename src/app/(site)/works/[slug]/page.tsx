@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import WorkMedia from "@/components/WorkMedia";
 import WorkCard from "@/components/WorkCard";
 import PageTransition from "@/components/PageTransition";
-import { getWorks, pick, reader } from "@/lib/content";
+import { getWorks, pick, reader, workPictures } from "@/lib/content";
 import { HTML_LANG, LANGS, T, UI, withFallback } from "@/lib/i18n";
 import { CATEGORY_LABEL } from "@/lib/labels";
 
@@ -36,6 +36,7 @@ export default async function WorkPage({ params }: PageProps<"/works/[slug]">) {
   // Translated bodies are plain text (blank line = new paragraph); languages
   // without one fall back to the Chinese Markdoc body.
   const bodies = pick(work.i18n, "body");
+  const pictures = workPictures(work.cover, work.gallery);
   // Long titles (any language: they share one box) step down a size, so they
   // stay a headline instead of filling the screen. A CJK character counts double.
   const titleLength = Math.max(...LANGS.map((l) => (title[l] ?? "").length * (l === "zh" || l === "ja" ? 2 : 1)));
@@ -55,9 +56,9 @@ export default async function WorkPage({ params }: PageProps<"/works/[slug]">) {
         <WorkMedia
           slug={slug}
           title={title}
-          cover={work.cover ?? null}
+          cover={pictures.cover}
           video={work.video}
-          gallery={work.gallery.filter((g): g is string => Boolean(g))}
+          gallery={pictures.gallery}
           embed={work.embed}
           mobilePlayable={work.mobilePlayable}
         />

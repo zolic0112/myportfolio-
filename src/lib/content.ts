@@ -1,3 +1,6 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { createReader } from "@keystatic/core/reader";
 import config from "../../keystatic.config";
 import { withFallback, type L } from "./i18n";
@@ -21,6 +24,40 @@ type Tr = Record<string, unknown>;
 export function pick(i18n: { en: Tr; ja: Tr; es: Tr } | undefined, key: string) {
   const g = (t?: Tr) => (typeof t?.[key] === "string" ? (t[key] as string) : "");
   return { en: g(i18n?.en), ja: g(i18n?.ja), es: g(i18n?.es) };
+}
+
+// A picture's identity is its bytes, not its path: the same image uploaded
+// as the cover and again into the gallery is saved as two files.
+const fingerprints = new Map<string, string>();
+function fingerprint(src: string) {
+  let f = fingerprints.get(src);
+  if (f === undefined) {
+    try {
+      f = crypto.createHash("sha1").update(fs.readFileSync(path.join(process.cwd(), "public", src))).digest("hex");
+    } catch {
+      f = src; // not a local file (or missing): fall back to the path
+    }
+    fingerprints.set(src, f);
+  }
+  return f;
+}
+
+/**
+ * A work's cover and gallery as shown. The cover may be left empty in the
+ * CMS: the first gallery picture is used (reorder the gallery to change it).
+ * Gallery pictures identical to the cover, or to each other, appear once.
+ */
+export function workPictures(cover: string | null | undefined, gallery: readonly (string | null | undefined)[]) {
+  const all = gallery.filter((g): g is string => Boolean(g));
+  const seen = new Set<string>();
+  if (cover) seen.add(fingerprint(cover));
+  const unique = all.filter((g) => {
+    const f = fingerprint(g);
+    if (seen.has(f)) return false;
+    seen.add(f);
+    return true;
+  });
+  return { cover: cover || all[0] || null, gallery: unique };
 }
 
 export type Category = "game" | "interactive" | "video" | "graphic";
@@ -53,7 +90,7 @@ export async function getWorks(): Promise<WorkCard[]> {
       category: entry.category,
       year: entry.year ?? null,
       role: withFallback(entry.role, pick(entry.i18n, "role")),
-      cover: entry.cover ?? null,
+      cover: workPictures(entry.cover, entry.gallery).cover,
       tags: [...entry.tags],
       featured: entry.featured,
       rotOnly: entry.rotOnly,
