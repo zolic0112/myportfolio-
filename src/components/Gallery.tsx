@@ -255,6 +255,7 @@ function ZoomStage({ src, alt, state, onStep, onClose }: { src: string; alt: str
 
   const apply = useCallback(
     (s: number, x: number, y: number, animate = false) => {
+      if (!box.current || !pic.current) return; // closing
       const m = measure();
       s = Math.min(MAX_ZOOM, Math.max(1, s));
       // bigger than the screen: its edges may not come inside the screen;
@@ -277,6 +278,7 @@ function ZoomStage({ src, alt, state, onStep, onClose }: { src: string; alt: str
   // zoom to `s`, keeping the screen point (px, py) over the same spot
   const zoomAt = useCallback(
     (s: number, px: number, py: number, animate = false) => {
+      if (!box.current || !pic.current) return;
       const m = measure();
       const { s: s0, x, y } = view.current;
       const ns = Math.min(MAX_ZOOM, Math.max(1, s));
@@ -288,6 +290,7 @@ function ZoomStage({ src, alt, state, onStep, onClose }: { src: string; alt: str
   );
   const zoomBy = useCallback(
     (f: number) => {
+      if (!box.current || !pic.current) return;
       const m = measure();
       zoomAt(view.current.s * f, m.cx, m.cy, true);
     },
@@ -361,7 +364,7 @@ function ZoomStage({ src, alt, state, onStep, onClose }: { src: string; alt: str
     if (!gs) return;
     if (gs.mode === "pinch") {
       const [a, b] = [...pts.current.values()];
-      if (!b) return;
+      if (!b || !box.current || !pic.current) return;
       const m = measure();
       const ns = Math.min(MAX_ZOOM, Math.max(1, (gs.s0 * Math.hypot(a.x - b.x, a.y - b.y)) / gs.d0));
       const k = ns / gs.s0;
@@ -410,7 +413,7 @@ function ZoomStage({ src, alt, state, onStep, onClose }: { src: string; alt: str
     }
     lastTap.current = { t: now, x: e.clientX, y: e.clientY };
     // once, beside the picture at normal size: close
-    if (view.current.s === 1) {
+    if (view.current.s === 1 && box.current && pic.current) {
       const m = measure();
       if (Math.abs(e.clientX - m.cx) > m.w / 2 || Math.abs(e.clientY - m.cy) > m.h / 2) onClose();
     }

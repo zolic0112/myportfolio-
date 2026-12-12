@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -8,6 +8,7 @@ import Starfield from "@/interactive/Starfield";
 import Parallax from "@/interactive/Parallax";
 import MorphNames from "@/interactive/MorphNames";
 import FontBackstop from "@/interactive/FontBackstop";
+import NoPageZoom from "@/interactive/NoPageZoom";
 import { getJunk, getProfile } from "@/lib/content";
 import { LANG_SCRIPT, T, UI } from "@/lib/i18n";
 
@@ -17,6 +18,16 @@ import { LANG_SCRIPT, T, UI } from "@/lib/i18n";
 // for every page); the full sliced webfont is loaded later as a backstop for
 // characters added since (see FontBackstop).
 const ZEV_SITE_FONT = "/fonts/zev-hei/zev-site.woff2";
+
+// App-like on phones: the page itself never zooms (pictures zoom in their
+// own viewer), so pinches and double taps reach the site's own gestures.
+// maximumScale also stops iOS zooming in on a focused text field.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
@@ -59,6 +70,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <Parallax />
         <MorphNames />
         <FontBackstop />
+        <NoPageZoom />
         {/* cool only: a quiet status line, like an instrument that is on */}
         <div className="status-bar cool-only" aria-hidden>
           <span className="live-dot" />

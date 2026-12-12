@@ -69,6 +69,24 @@
 
 html {
   background: var(--bg);
+  /* app feel on touch screens: no double-tap zoom or its 300ms wait, no grey
+     flash on tap, no text resizing when the phone turns sideways */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* long-pressing a control or picture doesn't select text or open the
+   "save image" sheet; reading text can still be selected */
+@media (pointer: coarse) {
+  button,
+  a,
+  [role="button"],
+  img {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 /* ---------- page scrollbar ----------

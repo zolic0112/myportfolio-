@@ -110,8 +110,10 @@ function MemeImage({ first, memes }: { first: string; memes: string[] }) {
 }
 
 function pickKind(open: Popup[], hasReels: boolean, hasMemes: boolean, coarse: boolean): PopupKind {
-  // phones see only two windows at a time, so the shorts feed comes up more
-  const pool = WEIGHTS.map(([k, w]): [PopupKind, number] => [k, k === "reels" && coarse ? w * 2 : w]).filter(
+  // phones see only two windows at a time, so the hand-picked material (GIFs
+  // and memes, the shorts feed) takes most of them; computers keep the mix
+  const boost: Partial<Record<PopupKind, number>> = coarse ? { meme: 2, reels: 3.5 } : {};
+  const pool = WEIGHTS.map(([k, w]): [PopupKind, number] => [k, w * (boost[k] ?? 1)]).filter(
     ([k]) =>
       (k !== "reels" || hasReels) &&
       (k !== "meme" || hasMemes) &&
