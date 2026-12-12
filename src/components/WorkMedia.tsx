@@ -29,6 +29,11 @@ type Props = {
 };
 
 const subscribeNoop = () => () => {};
+const subscribeResize = (cb: () => void) => {
+  addEventListener("resize", cb);
+  return () => removeEventListener("resize", cb);
+};
+const windowRatio = () => `${innerWidth} / ${innerHeight}`;
 const isMobile = () => matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
 
 function videoSrc(url: string) {
@@ -51,6 +56,10 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
   const playable = embed.discriminant !== "none" && !(mobile && !mobilePlayable);
   const blockedOnMobile = embed.discriminant !== "none" && mobile && !mobilePlayable;
   const hasPlayer = playable || Boolean(video);
+  // A web piece gets a frame shaped like this browser window, so it looks
+  // like a small copy of itself at full screen (see EmbedFrame).
+  const webPiece = playable && embed.discriminant === "iframe";
+  const winRatio = useSyncExternalStore(subscribeResize, windowRatio, () => "");
 
   const go = () => {
     if (embed.discriminant === "internal" && playable && games[embed.value]) launchGame(embed.value);
@@ -125,7 +134,11 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
           <span className="win-btn" aria-hidden>□</span>
           <span className="win-btn" aria-hidden>×</span>
         </div>
-        <div className="skin-media relative aspect-video" data-vt="work-hero" style={{ viewTransitionName: "work-hero" }}>
+        <div
+          className={`skin-media relative ${webPiece ? "embed-stage" : "aspect-video"}`}
+          data-vt="work-hero"
+          style={{ viewTransitionName: "work-hero", ...(webPiece && winRatio ? { aspectRatio: winRatio } : null) }}
+        >
           {stage}
           {ad && (
             <AdGate

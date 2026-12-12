@@ -5,15 +5,14 @@ import { UI } from "@/lib/i18n";
 import { useT } from "@/lib/useLang";
 
 // A playable web piece in the work page. Pieces are made for a full browser
-// window, and the 16:9 frame here is much smaller, so text and buttons in
-// them collide. On computers and tablets the piece is laid out at a laptop
-// size (1280px wide, the frame's shape) and scaled down to fit, like a
-// screenshot that still works: clicks and keys land where they should. On
-// phones (frame under 640px) it gets its real size, since pieces usually have
-// a phone layout of their own. A button opens it full screen at full size;
-// where the page can't go full screen (iPhone), the frame fills the window.
-const DESIGN_WIDTH = 1280;
-const NATIVE_BELOW = 640;
+// window, and the frame here is smaller, so text and buttons in them would
+// collide. Instead the piece is laid out at this window's own size and shape
+// (at most 1440px wide) and scaled down into the frame, which has the
+// window's shape too: a small copy of what full screen shows, that still
+// works (clicks and keys land where they should). A button opens it full
+// screen at full size; where the page can't go full screen (iPhone), the
+// frame fills the window.
+const MAX_LAYOUT_WIDTH = 1440;
 
 export default function EmbedFrame({ src, title }: { src: string; title: string }) {
   const t = useT();
@@ -56,17 +55,28 @@ export default function EmbedFrame({ src, title }: { src: string; title: string 
     else setFilled(true);
   };
 
-  const scale = size && !big && size.w >= NATIVE_BELOW ? size.w / DESIGN_WIDTH : 1;
-  const frameStyle: React.CSSProperties =
-    scale < 1 && size
-      ? { width: DESIGN_WIDTH, height: size.h / scale, transform: `scale(${scale})`, transformOrigin: "0 0" }
-      : { width: "100%", height: "100%" };
+  let frameStyle: React.CSSProperties = { width: "100%", height: "100%" };
+  if (size && !big) {
+    const w = Math.min(innerWidth, MAX_LAYOUT_WIDTH);
+    const h = (w * innerHeight) / innerWidth;
+    const scale = Math.min(size.w / w, size.h / h);
+    // centred; leftover space (the frame is capped in height) stays black
+    if (scale < 0.999)
+      frameStyle = {
+        width: w,
+        height: h,
+        transform: `translate(${(size.w - w * scale) / 2}px, ${(size.h - h * scale) / 2}px) scale(${scale})`,
+        transformOrigin: "0 0",
+      };
+  }
 
   return (
     <div ref={box} className="embed-frame" data-filled={filled || undefined}>
       <iframe src={src} title={title} allow="fullscreen; autoplay; gamepad" allowFullScreen style={frameStyle} />
       <button type="button" className="embed-full gallery-arrow" onClick={toggle} aria-label={t(big ? UI.exitFullscreen : UI.fullscreen)} title={t(big ? UI.exitFullscreen : UI.fullscreen)}>
-        {big ? "✕" : "⛶"}
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          {big ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
+        </svg>
       </button>
     </div>
   );

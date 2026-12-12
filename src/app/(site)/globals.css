@@ -4338,6 +4338,15 @@ html[data-persona="cool"] .tab-thumb {
 /* ---------- playable web pieces (EmbedFrame) ----------
    The frame clips the scaled-down piece; full screen (or the window-filling
    fallback on iPhone) shows it at its real size. */
+/* shaped like the window (aspect-ratio set inline), never taller than most
+   of the screen; 16:9 until the window's shape is known */
+.embed-stage {
+  aspect-ratio: 16 / 9;
+  /* room for the nav above and the tab bar below on phones */
+  max-height: min(78svh, calc(100svh - 210px));
+  /* capped in height, it narrows to keep its shape: keep it centred */
+  margin-inline: auto;
+}
 .embed-frame {
   position: absolute;
   inset: 0;
