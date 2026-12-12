@@ -4017,18 +4017,182 @@ html[data-persona="cool"] .tab-thumb {
 [data-persona="rot"] .hero-wash {
   filter: blur(24px) saturate(3) contrast(1.4);
 }
-/* gallery thumbnails: the whole picture on a quiet tile */
+/* ---------- gallery viewer (components/Gallery.tsx) ---------- */
+.gallery-stage {
+  position: relative;
+}
+.gallery-track {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.gallery-track::-webkit-scrollbar {
+  display: none;
+}
+.gallery-track:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.8);
+  outline-offset: -4px;
+}
+.gallery-slide {
+  position: relative;
+  flex: 0 0 100%;
+  overflow: hidden;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.gallery-zoom {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+}
+.gallery-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.gallery-arrow {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 28px;
+  line-height: 1;
+  padding-bottom: 3px;
+  color: #fff;
+  background: rgb(10 12 20 / 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 4px 14px rgb(0 0 0 / 0.4);
+  touch-action: manipulation;
+  transition: background-color 0.2s, scale 0.2s;
+}
+.gallery-arrow:hover {
+  background: rgb(10 12 20 / 0.7);
+  scale: 1.06;
+}
+.gallery-arrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* on touch the swipe is the control; the arrows only get in the way */
+@media (pointer: coarse) {
+  .gallery-controls {
+    display: none;
+  }
+}
+.gallery-count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: rgb(10 12 20 / 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.gallery-strip {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.gallery-strip::-webkit-scrollbar {
+  display: none;
+}
+.gallery-thumb {
+  position: relative;
+  flex: none;
+  width: 72px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  opacity: 0.55;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: opacity 0.2s, outline-color 0.2s;
+}
+.gallery-thumb:hover {
+  opacity: 0.85;
+}
+/* the chosen one: full strength and a ring, not colour alone */
+.gallery-thumb[aria-current="true"] {
+  opacity: 1;
+  outline-color: #fff;
+}
+.gallery-thumb:focus-visible {
+  outline-color: #fff;
+  outline-style: dashed;
+}
 [data-persona="cool"] .gallery-thumb {
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.05);
 }
-/* the gallery's own sideways scrollbar follows the page's */
-[data-persona="cool"] .gallery-strip {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.4) transparent;
+@media (min-width: 640px) {
+  .gallery-thumb {
+    width: 84px;
+  }
 }
-[data-persona="rot"] .gallery-strip {
-  scrollbar-color: #000080 #c0c0c0;
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-track,
+  .gallery-strip {
+    scroll-behavior: smooth;
+  }
+}
+/* full-screen view: arrows at the sides, count and close at the top */
+.lightbox-prev,
+.lightbox-next {
+  position: fixed;
+  top: 50%;
+  translate: 0 -50%;
+}
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+.lightbox-count {
+  position: fixed;
+  top: 26px;
+  left: 50%;
+  translate: -50% 0;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+/* brain rot: Win95 buttons, a navy ring */
+[data-persona="rot"] .gallery-arrow,
+[data-persona="rot"] .gallery-count {
+  border-radius: 0;
+  color: #000;
+  background: #c0c0c0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+[data-persona="rot"] .gallery-thumb {
+  border-radius: 0;
+}
+[data-persona="rot"] .gallery-thumb[aria-current="true"] {
+  outline-color: #ff00ff;
 }
 /* Chinese and Japanese titles break between phrases (at spaces and
    punctuation such as 【】), not mid-word; a run that still cannot fit may

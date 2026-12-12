@@ -1,15 +1,13 @@
 "use client";
 
-import { useT } from "@/lib/useLang";
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { games } from "@/games/registry";
 import { useInteractive, useJunkOn } from "@/interactive/store";
 import { T, UI, type L } from "@/lib/i18n";
 import { placeholderHue } from "@/lib/labels";
 import dynamic from "next/dynamic";
-import ModalDialog from "@/interactive/ModalDialog";
-import { usePresence } from "@/interactive/presence";
+import Gallery from "./Gallery";
 
 // brain rot only: the fake pre-roll ad, loaded when it is first shown
 const AdGate = dynamic(() => import("./AdGate"), { ssr: false });
@@ -98,6 +96,25 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
     );
   }
 
+  // Nothing to play: the pictures are the work. The cover and gallery become
+  // one viewer in the hero frame.
+  const pictures = [...new Set([cover, ...gallery].filter((x): x is string => Boolean(x)))];
+  if (!hasPlayer && pictures.length) {
+    return (
+      <div className="skin-panel overflow-hidden">
+        <div className="skin-titlebar">
+          <span className="t"><T v={title} /> — <T v={UI.mediaPlayer} /></span>
+          <span className="win-btn" aria-hidden>_</span>
+          <span className="win-btn" aria-hidden>□</span>
+          <span className="win-btn" aria-hidden>×</span>
+        </div>
+        <div data-vt="work-hero" style={{ viewTransitionName: "work-hero" }}>
+          <Gallery images={pictures} priority />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-3">
       <div className="skin-panel overflow-hidden">
@@ -126,41 +143,5 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
       )}
       {gallery.length > 0 && <Gallery images={gallery} />}
     </div>
-  );
-}
-
-function Gallery({ images }: { images: string[] }) {
-  const t = useT();
-  const [open, setOpen] = useState<number | null>(null);
-  const [shownIdx, setShownIdx] = useState(0);
-  if (open !== null && open !== shownIdx) setShownIdx(open);
-  const { mounted, state } = usePresence(open !== null, 220);
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") setOpen((i) => (i! + 1) % images.length);
-      if (e.key === "ArrowLeft") setOpen((i) => (i! - 1 + images.length) % images.length);
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, [open, images.length]);
-  return (
-    <>
-      <div className="gallery-strip flex snap-x gap-3 overflow-x-auto pb-2">
-        {images.map((src, i) => (
-          <button key={src} onClick={() => setOpen(i)} className="gallery-thumb skin-media relative aspect-[4/3] w-40 flex-none snap-start overflow-hidden rounded-xl sm:w-52">
-            <Image src={src} alt={`${t(UI.image)} ${i + 1}`} fill className="object-contain" sizes="208px" />
-          </button>
-        ))}
-      </div>
-      {mounted && (
-        <ModalDialog label={t(UI.image)} state={state} onClose={() => setOpen(null)} className="vt-backdrop grid place-items-center bg-black/85 p-4">
-          {/* clicking the picture closes it too, as before */}
-          <div data-state={state} className="vt-sheet relative h-[85vh] w-full max-w-5xl" onClick={() => setOpen(null)}>
-            <Image key={shownIdx} src={images[shownIdx]} alt={`${t(UI.image)} ${shownIdx + 1}`} fill className="vt-step object-contain" sizes="100vw" />
-          </div>
-        </ModalDialog>
-      )}
-    </>
   );
 }

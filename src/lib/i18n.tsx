@@ -83,6 +83,11 @@ export const UI = {
   bannerVirus: { zh: "⚠ 你的電腦有 37 隻病毒 ⚠", en: "⚠ YOUR PC HAS 37 VIRUSES ⚠", ja: "⚠ お使いの PC に 37 個のウイルス ⚠", es: "⚠ TU PC TIENE 37 VIRUS ⚠" },
   bannerRam: { zh: "下載更多 RAM · 100% 免費 · 無毒", en: "DOWNLOAD MORE RAM · 100% FREE · NO VIRUS", ja: "RAM をダウンロード · 100% 無料 · ウイルスなし", es: "DESCARGA MÁS RAM · 100% GRATIS · SIN VIRUS" },
   image: { zh: "圖片", en: "Image", ja: "画像", es: "Imagen" },
+  prevImage: { zh: "上一張", en: "Previous image", ja: "前の画像", es: "Imagen anterior" },
+  nextImage: { zh: "下一張", en: "Next image", ja: "次の画像", es: "Imagen siguiente" },
+  enlarge: { zh: "放大檢視", en: "View larger", ja: "拡大表示", es: "Ver más grande" },
+  gallery: { zh: "作品圖片", en: "Project images", ja: "作品画像", es: "Imágenes del proyecto" },
+  chooseImage: { zh: "選擇圖片", en: "Choose an image", ja: "画像を選択", es: "Elegir imagen" },
   featured: { zh: "代表作", en: "Featured", ja: "代表作", es: "Destacados" },
   nfTitle: { zh: "這一頁不在這裡", en: "This page isn't here", ja: "このページは見つかりません", es: "Esta página no está aquí" },
   nfLede: {
