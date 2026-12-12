@@ -1309,7 +1309,7 @@ html.frying body {
   object-fit: contain;
   image-rendering: pixelated;
 }
-/* most GIPHY GIFs play clean: no deep-fry filter, no glare, smooth scaling */
+/* most memes and GIFs play clean: no deep-fry filter, no glare, smooth scaling */
 [data-persona="rot"] .popup .meme:not([data-fried]) img {
   filter: none;
   image-rendering: auto;

@@ -188,8 +188,8 @@ function PopupWindow({
       maxDodges: p.kind === "premium" ? 3 : p.kind === "prize" ? 1 : plain && Math.random() < 0.3 ? 1 : 0,
       decoy: plain && matchMedia("(pointer: coarse)").matches && Math.random() < 0.4,
       meme,
-      // your own memes always get deep-fried; GIPHY GIFs mostly stay as they are
-      fried: !meme.startsWith("https://i.giphy.com/") || Math.random() < 0.2,
+      // only some get deep-fried: two in five of your own memes, one in five GIPHY GIFs
+      fried: Math.random() < (meme.startsWith("https://i.giphy.com/") ? 0.2 : 0.4),
     };
   });
   const maxDodges = traits.maxDodges;
@@ -292,7 +292,7 @@ function PopupWindow({
         ) : p.kind === "reels" ? (
           <Reels urls={reels} />
         ) : p.kind === "meme" ? (
-          // Your own brain rot memes (deep-fried by CSS) and picked GIPHY GIFs (mostly clean).
+          // Your own brain rot memes and picked GIPHY GIFs; some are deep-fried by CSS.
           <div className="skin-media meme" data-fried={traits.fried ? "" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={traits.meme} alt="" referrerPolicy="no-referrer" />
