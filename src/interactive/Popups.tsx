@@ -61,6 +61,54 @@ function drawMeme(memes: string[]) {
   return deck.pop()!;
 }
 
+/** The ways to ask GIPHY for the same GIF, lightest first. */
+function sources(url: string) {
+  const id = url.match(/^https:\/\/i\.giphy\.com\/([A-Za-z0-9]+)\.webp$/)?.[1];
+  return id ? [url, `https://i.giphy.com/${id}.gif`, `https://media.giphy.com/media/${id}/giphy.gif`] : [url];
+}
+
+/**
+ * A meme that never leaves an empty window: it holds its space with a
+ * "loading" line until the picture arrives, tries GIPHY's other addresses if
+ * one fails, then another meme, and after a few misses owns up with a joke.
+ */
+function MemeImage({ first, memes }: { first: string; memes: string[] }) {
+  const [tries, setTries] = useState(() => ({ list: sources(first), at: 0, memes: 1 }));
+  const [loaded, setLoaded] = useState(false);
+  const src = tries.list[tries.at];
+  const fail = () => {
+    // say which picture failed, so a dead link can be found and replaced
+    console.warn("[meme] could not load", src);
+    setLoaded(false);
+    // after a failure, fall back to the site's own uploads (they cannot be
+    // blocked or taken down) before trying another GIPHY GIF
+    const own = memes.filter((m) => !m.startsWith("https://i.giphy.com/"));
+    setTries((t) =>
+      t.at + 1 < t.list.length ? { ...t, at: t.at + 1 }
+      : t.memes < 3 && memes.length > 1 ? { list: sources(own.length ? own[(Math.random() * own.length) | 0] : drawMeme(memes)), at: 0, memes: t.memes + 1 }
+      : { list: [], at: 0, memes: t.memes },
+    );
+  };
+  if (!src) return <p className="meme-state">404 meme not found 💀</p>;
+  return (
+    <>
+      {!loaded && <p className="meme-state">⏳ loading meme.exe…</p>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        key={src}
+        src={src}
+        alt=""
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={fail}
+        data-loading={loaded ? undefined : ""}
+      />
+      {/* GIPHY asks for attribution next to its GIFs */}
+      {loaded && src.includes("giphy.com/") && <span className="via-giphy">via GIPHY</span>}
+    </>
+  );
+}
+
 function pickKind(open: Popup[], hasReels: boolean, hasMemes: boolean): PopupKind {
   const pool = WEIGHTS.filter(
     ([k]) =>
@@ -298,10 +346,7 @@ function PopupWindow({
         ) : p.kind === "meme" ? (
           // Your own brain rot memes and picked GIPHY GIFs; some are deep-fried by CSS.
           <div className="skin-media meme" data-fried={traits.fried ? "" : undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={traits.meme} alt="" referrerPolicy="no-referrer" />
-            {/* GIPHY asks for attribution next to its GIFs */}
-            {traits.meme.startsWith("https://i.giphy.com/") && <span className="via-giphy">via GIPHY</span>}
+            <MemeImage first={traits.meme} memes={memes} />
           </div>
         ) : (
           <Body p={p} kind={p.kind} done={done} fake={fake} openPremium={() => { openPremium(); done(); }} />

@@ -1316,6 +1316,20 @@ html.frying body {
 }
 .popup .meme {
   background: #000;
+  /* holds its space before the picture arrives, so the window is never empty */
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+}
+.popup .meme img[data-loading] {
+  position: absolute;
+  opacity: 0;
+}
+.popup .meme .meme-state {
+  padding: 16px;
+  color: #39ff14;
+  font: 700 15px/1.3 "Courier New", monospace;
+  text-align: center;
 }
 .popup .meme img {
   display: block;
