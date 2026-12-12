@@ -4334,3 +4334,57 @@ html[data-persona="cool"] .tab-thumb {
 :is(.work-title, .skin-card-title) [data-l="ja"] {
   word-break: auto-phrase;
 }
+
+/* ---------- playable web pieces (EmbedFrame) ----------
+   The frame clips the scaled-down piece; full screen (or the window-filling
+   fallback on iPhone) shows it at its real size. */
+.embed-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+.embed-frame iframe {
+  display: block;
+  border: 0;
+}
+.embed-frame[data-filled] {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.embed-full {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 20px;
+  opacity: 0.75;
+  transition: opacity 0.2s, background-color 0.2s, scale 0.2s;
+}
+.embed-full:hover,
+.embed-full:focus-visible {
+  opacity: 1;
+}
+.embed-frame[data-filled] .embed-full,
+.embed-frame:fullscreen .embed-full {
+  top: max(10px, env(safe-area-inset-top));
+  bottom: auto;
+}
+/* the fallback is position: fixed, which any ancestor with a filter,
+   transform, backdrop blur or containment would trap inside itself: switch
+   those off along its ancestors while it fills the window */
+:has(> * .embed-frame[data-filled]),
+:has(> .embed-frame[data-filled]) {
+  transform: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  contain: none !important;
+  overflow: visible !important;
+  isolation: auto !important;
+  z-index: auto !important;
+  view-transition-name: none !important;
+  will-change: auto !important;
+  animation: none !important;
+}

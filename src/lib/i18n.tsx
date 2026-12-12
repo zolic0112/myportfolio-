@@ -86,6 +86,8 @@ export const UI = {
   prevImage: { zh: "上一張", en: "Previous image", ja: "前の画像", es: "Imagen anterior" },
   nextImage: { zh: "下一張", en: "Next image", ja: "次の画像", es: "Imagen siguiente" },
   enlarge: { zh: "放大檢視", en: "View larger", ja: "拡大表示", es: "Ver más grande" },
+  fullscreen: { zh: "全螢幕", en: "Full screen", ja: "全画面", es: "Pantalla completa" },
+  exitFullscreen: { zh: "離開全螢幕", en: "Exit full screen", ja: "全画面を終了", es: "Salir de pantalla completa" },
   zoomIn: { zh: "放大", en: "Zoom in", ja: "拡大", es: "Acercar" },
   zoomOut: { zh: "縮小", en: "Zoom out", ja: "縮小", es: "Alejar" },
   zoomReset: { zh: "還原大小", en: "Reset zoom", ja: "元のサイズ", es: "Restablecer zoom" },

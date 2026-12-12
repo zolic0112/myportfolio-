@@ -8,6 +8,7 @@ import { T, UI, type L } from "@/lib/i18n";
 import { placeholderHue } from "@/lib/labels";
 import dynamic from "next/dynamic";
 import Gallery from "./Gallery";
+import EmbedFrame from "./EmbedFrame";
 
 // brain rot only: the fake pre-roll ad, loaded when it is first shown
 const AdGate = dynamic(() => import("./AdGate"), { ssr: false });
@@ -59,7 +60,7 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
 
   let stage: React.ReactNode;
   if (started && playable && embed.discriminant === "iframe") {
-    stage = <iframe src={embed.value} title={title.en} allow="fullscreen; autoplay; gamepad" className="absolute inset-0 h-full w-full" />;
+    stage = <EmbedFrame src={embed.value} title={title.en} />;
   } else if (started && video) {
     const v = videoSrc(video);
     stage =
