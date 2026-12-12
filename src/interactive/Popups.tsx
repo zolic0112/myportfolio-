@@ -22,7 +22,7 @@ const WEIGHTS: [PopupKind, number][] = [
   ["premium", 1],
   ["game", 1.5],
   ["reels", 1.5],
-  ["meme", 4.5],
+  ["meme", 9],
   ["ad", 1.5],
   ["cookie", 1.2],
   ["captcha", 1.5],
@@ -48,6 +48,17 @@ export function popupWidth(kind: PopupKind, size: PopupSize = "m") {
   if (kind === "reels") return 320;
   const w = { s: 300, m: 400, l: 500 }[size];
   return Math.min(w, innerWidth - 64);
+}
+
+// Memes come off a shuffled deck, so the same GIF does not turn up twice in a
+// row and every one gets its turn before any repeats.
+let deck: string[] = [];
+function drawMeme(memes: string[]) {
+  if (!memes.length) return "";
+  if (!deck.length || deck.some((m) => !memes.includes(m))) {
+    deck = [...memes].sort(() => Math.random() - 0.5);
+  }
+  return deck.pop()!;
 }
 
 function pickKind(open: Popup[], hasReels: boolean, hasMemes: boolean): PopupKind {
@@ -171,11 +182,14 @@ function PopupWindow({
   // Decided once per popup: how often its close button runs away, and (on
   // touch) whether a big fake X sits where the thumb expects the real one.
   const [traits] = useState(() => {
+    const meme = p.kind === "meme" ? drawMeme(memes) : "";
     const plain = p.kind !== "game" && p.kind !== "reels";
     return {
       maxDodges: p.kind === "premium" ? 3 : p.kind === "prize" ? 1 : plain && Math.random() < 0.3 ? 1 : 0,
       decoy: plain && matchMedia("(pointer: coarse)").matches && Math.random() < 0.4,
-      meme: memes.length ? memes[(Math.random() * memes.length) | 0] : "",
+      meme,
+      // your own memes always get deep-fried; GIPHY GIFs mostly stay as they are
+      fried: !meme.startsWith("https://i.giphy.com/") || Math.random() < 0.2,
     };
   });
   const maxDodges = traits.maxDodges;
@@ -278,8 +292,8 @@ function PopupWindow({
         ) : p.kind === "reels" ? (
           <Reels urls={reels} />
         ) : p.kind === "meme" ? (
-          // Your own brain rot memes and picked GIPHY GIFs, deep-fried by CSS.
-          <div className="skin-media meme">
+          // Your own brain rot memes (deep-fried by CSS) and picked GIPHY GIFs (mostly clean).
+          <div className="skin-media meme" data-fried={traits.fried ? "" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={traits.meme} alt="" referrerPolicy="no-referrer" />
             {/* GIPHY asks for attribution next to its GIFs */}
