@@ -1,4 +1,5 @@
 import { config, collection, singleton, fields } from "@keystatic/core";
+import { yearField } from "./src/lib/year-field";
 
 // Local mode edits files on disk (dev). Set NEXT_PUBLIC_KEYSTATIC_STORAGE=github
 // in production so /keystatic commits straight to the repo.
@@ -147,7 +148,7 @@ export default config({
           ],
           defaultValue: "game",
         }),
-        year: fields.integer({ label: "年份" }),
+        year: yearField({ label: "年份" }),
         role: fields.text({ label: "角色", description: "例如:企劃、美術、程式" }),
         cover: fields.image({
           label: "封面圖",
