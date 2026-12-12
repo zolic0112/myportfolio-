@@ -61,7 +61,13 @@ export default function ImageCompressor() {
       const files = [...(input.files ?? [])];
       if (!files.some((f) => SHRINKABLE.has(f.type))) return;
       e.stopImmediatePropagation();
-      void Promise.all(files.map(shrink)).then((out) => {
+      // whatever goes wrong while shrinking, the original file still goes through
+      const safe = (f: File) =>
+        shrink(f).catch((err) => {
+          console.warn("[admin] could not shrink", f.name, err);
+          return f;
+        });
+      void Promise.all(files.map(safe)).then((out) => {
         const dt = new DataTransfer();
         out.forEach((f) => dt.items.add(f));
         input.files = dt.files;
