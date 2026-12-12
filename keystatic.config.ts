@@ -198,8 +198,9 @@ export default config({
             none: fields.empty(),
             internal: fields.text({ label: "遊戲 id" }),
             iframe: fields.text({
-              label: "網址",
-              description: "例如 /games/my-game/index.html 或 itch.io 的嵌入網址",
+              label: "網址或嵌入代碼",
+              description:
+                "貼網址(例如 /games/my-game/index.html),或直接貼網站給的整段嵌入代碼 <iframe …>。尺寸會自動配合版面,代碼裡的 width/height 不用改",
             }),
           },
         ),

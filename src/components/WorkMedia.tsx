@@ -69,7 +69,7 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
 
   let stage: React.ReactNode;
   if (started && playable && embed.discriminant === "iframe") {
-    stage = <EmbedFrame src={embed.value} title={title.en} />;
+    stage = <EmbedFrame code={embed.value} title={title.en} />;
   } else if (started && video) {
     const v = videoSrc(video);
     stage =

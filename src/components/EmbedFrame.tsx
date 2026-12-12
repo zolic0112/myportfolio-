@@ -14,8 +14,31 @@ import { useT } from "@/lib/useLang";
 // frame fills the window.
 const MAX_LAYOUT_WIDTH = 1440;
 
-export default function EmbedFrame({ src, title }: { src: string; title: string }) {
+// What a piece may use. Embed codes often ask for more (allow="…"): those
+// are added on top.
+const BASE_ALLOW = ["fullscreen", "autoplay", "gamepad", "clipboard-write", "xr-spatial-tracking", "accelerometer", "gyroscope"];
+
+/**
+ * The CMS field takes either a plain address or a whole embed code copied
+ * from a site's "share → embed" (<iframe src="…" allow="…" …>). Width,
+ * height and border from the code are ignored: the frame sizes itself.
+ */
+export function parseEmbed(value: string) {
+  const v = value.trim();
+  if (!/^<iframe[\s>]/i.test(v)) return { src: v, allow: BASE_ALLOW.join("; ") };
+  const attr = (name: string) => v.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"))?.slice(1).find((x) => x !== undefined) ?? "";
+  const decode = (x: string) => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const extra = attr("allow")
+    .split(";")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const allow = [...new Set([...BASE_ALLOW, ...extra.map((x) => x.split(/\s/)[0])])];
+  return { src: decode(attr("src")), allow: allow.join("; ") };
+}
+
+export default function EmbedFrame({ code, title }: { code: string; title: string }) {
   const t = useT();
+  const { src, allow } = parseEmbed(code);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [full, setFull] = useState(false); // real full screen
@@ -72,7 +95,7 @@ export default function EmbedFrame({ src, title }: { src: string; title: string 
 
   return (
     <div ref={box} className="embed-frame" data-filled={filled || undefined}>
-      <iframe src={src} title={title} allow="fullscreen; autoplay; gamepad" allowFullScreen style={frameStyle} />
+      <iframe src={src} title={title} allow={allow} allowFullScreen style={frameStyle} />
       <button type="button" className="embed-full gallery-arrow" onClick={toggle} aria-label={t(big ? UI.exitFullscreen : UI.fullscreen)} title={t(big ? UI.exitFullscreen : UI.fullscreen)}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {big ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
