@@ -29,13 +29,19 @@ export default function WorkCard({ work, size = "md", glass, className = "", fli
         {/* the brand mark's corner, framing the card like a viewfinder on hover */}
         <span className="vf-corner cool-only" aria-hidden />
         {work.cover ? (
-          <Image
-            src={work.cover}
-            alt=""
-            fill
-            className="card-art object-cover"
-            sizes={size === "lg" ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
-          />
+          // the whole cover, never cropped, over a blurred wash of itself
+          <>
+            <div className="hero-wash" aria-hidden>
+              <Image src={work.cover} alt="" fill className="object-cover" sizes="64px" quality={40} />
+            </div>
+            <Image
+              src={work.cover}
+              alt=""
+              fill
+              className="card-art object-contain"
+              sizes={size === "lg" ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
+            />
+          </>
         ) : (
           <div className="card-art ph" style={{ "--h": placeholderHue(work.slug) } as React.CSSProperties}>
             <span><T v={work.title} /></span>
