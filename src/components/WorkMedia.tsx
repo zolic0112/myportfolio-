@@ -73,10 +73,15 @@ export default function WorkMedia({ slug, title, cover, video, gallery, embed, m
   } else {
     stage = (
       <>
-        {cover ? (
-          <Image src={cover} alt="" fill priority className="object-cover" sizes="(min-width: 1024px) 66vw, 100vw" />
-        ) : gallery[0] ? (
-          <Image src={gallery[0]} alt="" fill priority className="object-cover" sizes="(min-width: 1024px) 66vw, 100vw" />
+        {cover || gallery[0] ? (
+          // The whole picture, never cropped (posters are tall, screenshots
+          // wide), over a blurred wash of itself that fills the frame.
+          <>
+            <div className="hero-wash" aria-hidden>
+              <Image src={(cover || gallery[0])!} alt="" fill className="object-cover" sizes="64px" quality={40} />
+            </div>
+            <Image src={(cover || gallery[0])!} alt="" fill priority className="object-contain" sizes="(min-width: 1024px) 66vw, 100vw" />
+          </>
         ) : (
           <div className="ph" style={{ "--h": placeholderHue(slug) } as React.CSSProperties}>
             <span><T v={title} /></span>
@@ -141,10 +146,10 @@ function Gallery({ images }: { images: string[] }) {
   }, [open, images.length]);
   return (
     <>
-      <div className="flex snap-x gap-3 overflow-x-auto pb-2">
+      <div className="gallery-strip flex snap-x gap-3 overflow-x-auto pb-2">
         {images.map((src, i) => (
-          <button key={src} onClick={() => setOpen(i)} className="skin-media relative aspect-[4/3] w-40 flex-none snap-start overflow-hidden rounded-xl sm:w-52">
-            <Image src={src} alt={`${t(UI.image)} ${i + 1}`} fill className="object-cover" sizes="208px" />
+          <button key={src} onClick={() => setOpen(i)} className="gallery-thumb skin-media relative aspect-[4/3] w-40 flex-none snap-start overflow-hidden rounded-xl sm:w-52">
+            <Image src={src} alt={`${t(UI.image)} ${i + 1}`} fill className="object-contain" sizes="208px" />
           </button>
         ))}
       </div>

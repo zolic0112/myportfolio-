@@ -13,15 +13,18 @@ const storage =
 // Translations live next to the Chinese source. `npm run translate` fills the
 // empty ones by machine; tick "已校對" once a human has checked a language so
 // the script never overwrites it.
+// Limits here are generous on purpose: the site reads every entry through this
+// schema at build time, so a machine translation that runs long (Spanish
+// especially) must never fail the build and stop deploys.
 const workTranslation = (lang: string) =>
   fields.object(
     {
-      title: fields.text({ label: "標題", validation: { length: { max: 60 } } }),
+      title: fields.text({ label: "標題", validation: { length: { max: 160 } } }),
       summary: fields.text({
         label: "簡介",
         multiline: true,
         description: "西文通常最長,盡量精簡",
-        validation: { length: { max: 180 } },
+        validation: { length: { max: 480 } },
       }),
       role: fields.text({ label: "角色" }),
       body: fields.text({ label: "內文(純文字,空行分段)", multiline: true }),
