@@ -3927,13 +3927,6 @@ html[data-lang="es"] .t-stack > [data-l]:not([data-l="es"]) {
   }
 }
 
-/* card cover art moves a little behind the card's frame (Parallax.tsx): a
-   touch larger than its frame so the edges never show while it shifts */
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-persona="cool"] .skin-card .card-art {
-    scale: 1.06;
-  }
-}
 
 /* ==========================================================================
    Cool side: liquid glass lighting.
