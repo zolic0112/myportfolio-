@@ -16,6 +16,8 @@ permissions:
 concurrency:
   group: translate-${{ github.ref }}
   cancel-in-progress: false
+# (a newer run waiting in line replaces an older waiting one; it translates
+# everything, so that is fine)
 
 jobs:
   translate:
@@ -35,16 +37,29 @@ jobs:
         with:
           path: node_modules/@huggingface/transformers/.cache
           key: translate-model-m2m100-418m
-      - run: npm run translate
-      - name: Commit translations
+      # Translating takes a minute or two. If the content changed again
+      # meanwhile (another save in /keystatic), the push is refused: start
+      # over from the newest content, so nothing is lost or overwritten.
+      - name: Translate and commit
         run: |
-          # status, not diff: also sees new files (the translation-sources record)
-          if [ -z "$(git status --porcelain -- content)" ]; then
-            echo "Nothing to translate."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content
-          git commit -m "Translate content (machine, unreviewed)"
-          git push
+          for attempt in 1 2 3 4 5; do
+            git fetch --quiet origin "$GITHUB_REF_NAME"
+            git reset --quiet --hard "origin/$GITHUB_REF_NAME"
+            npm run translate
+            # status, not diff: also sees new files (the translation-sources record)
+            if [ -z "$(git status --porcelain -- content)" ]; then
+              echo "Nothing to translate."
+              exit 0
+            fi
+            git add content
+            git commit --quiet -m "Translate content (machine, unreviewed)"
+            if git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            echo "Content changed while translating (attempt $attempt); starting over."
+            sleep $((attempt * 5))
+          done
+          echo "Gave up after 5 attempts; the next content change will try again."
+          exit 1
