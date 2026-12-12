@@ -21,7 +21,7 @@ const WEIGHTS: [PopupKind, number][] = [
   ["multix", 1],
   ["premium", 1],
   ["game", 1.5],
-  ["reels", 1.5],
+  ["reels", 4],
   ["meme", 9],
   ["ad", 1.5],
   ["cookie", 1.2],
@@ -113,13 +113,17 @@ export default function Popups({ links, reels, memes }: Props) {
     let timer: ReturnType<typeof setTimeout>;
     // One popup now; `again` decides whether this call also books the next.
     // (Only the main chain reschedules, so cleanup always has the one timer.)
-    // The hand-picked GIFs are the point: the first window of a round is one.
-    let first = true;
+    // The hand-picked material is the point: a round opens with a GIF, and on
+    // computers the next window is the shorts feed.
+    let n = 0;
     const spawn = (again: boolean) => {
       const open = useInteractive.getState().popups;
       if (open.length < max) {
-        const kind = first && memes.length ? "meme" : pickKind(open, reels.length > 0, memes.length > 0);
-        first = false;
+        const kind: PopupKind =
+          n === 0 && memes.length ? "meme"
+          : n === 1 && !coarse && reels.length ? "reels"
+          : pickKind(open, reels.length > 0, memes.length > 0);
+        n++;
         const size = pickSize(kind);
         addPopup({ kind, size, ...spot(kind, size) });
         sound.play("ding");
