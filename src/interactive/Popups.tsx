@@ -109,8 +109,9 @@ function MemeImage({ first, memes }: { first: string; memes: string[] }) {
   );
 }
 
-function pickKind(open: Popup[], hasReels: boolean, hasMemes: boolean): PopupKind {
-  const pool = WEIGHTS.filter(
+function pickKind(open: Popup[], hasReels: boolean, hasMemes: boolean, coarse: boolean): PopupKind {
+  // phones see only two windows at a time, so the shorts feed comes up more
+  const pool = WEIGHTS.map(([k, w]): [PopupKind, number] => [k, k === "reels" && coarse ? w * 2 : w]).filter(
     ([k]) =>
       (k !== "reels" || hasReels) &&
       (k !== "meme" || hasMemes) &&
@@ -161,16 +162,16 @@ export default function Popups({ links, reels, memes }: Props) {
     let timer: ReturnType<typeof setTimeout>;
     // One popup now; `again` decides whether this call also books the next.
     // (Only the main chain reschedules, so cleanup always has the one timer.)
-    // The hand-picked material is the point: a round opens with a GIF, and on
-    // computers the next window is the shorts feed.
+    // The hand-picked material is the point: a round opens with a GIF, and
+    // the next window is the shorts feed.
     let n = 0;
     const spawn = (again: boolean) => {
       const open = useInteractive.getState().popups;
       if (open.length < max) {
         const kind: PopupKind =
           n === 0 && memes.length ? "meme"
-          : n === 1 && !coarse && reels.length ? "reels"
-          : pickKind(open, reels.length > 0, memes.length > 0);
+          : n === 1 && reels.length ? "reels"
+          : pickKind(open, reels.length > 0, memes.length > 0, coarse);
         n++;
         const size = pickSize(kind);
         addPopup({ kind, size, ...spot(kind, size) });

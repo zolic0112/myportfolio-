@@ -4178,6 +4178,95 @@ html[data-persona="cool"] .tab-thumb {
   font-size: 13px;
   letter-spacing: 0.1em;
 }
+/* the zoomable picture: the stage fills the screen (so a zoomed picture can
+   use all of it), the picture sits in the space between the controls */
+.lightbox-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: zoom-in;
+}
+.lightbox-stage[data-zoomed] { cursor: grab; }
+.lightbox-stage[data-dragging] { cursor: grabbing; }
+.lightbox-pic {
+  position: absolute;
+  inset: 64px 16px 112px;
+  transform-origin: center;
+  will-change: transform;
+}
+@media (min-width: 640px) {
+  .lightbox-pic { inset: 64px 76px 112px; }
+}
+.lightbox-pic img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.lightbox-zoom {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lightbox-zoom .gallery-arrow {
+  position: static;
+  translate: none;
+}
+.lightbox-zoom :disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lightbox-zoom-level {
+  min-width: 64px;
+  height: 44px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  background: rgb(10 12 20 / 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 4px 14px rgb(0 0 0 / 0.4);
+}
+.lightbox-zoom-level:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.lightbox-hint {
+  position: fixed;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 54px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.hint-touch { display: none; }
+@media (pointer: coarse) {
+  .hint-mouse { display: none; }
+  .hint-touch { display: inline; }
+}
+[data-persona="rot"] .lightbox-zoom-level {
+  border-radius: 0;
+  color: #000;
+  background: #c0c0c0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+[data-persona="rot"] .lightbox-hint {
+  color: #ffff00;
+  font-family: "Comic Sans MS", "Comic Sans", cursive;
+}
 /* brain rot: Win95 buttons, a navy ring */
 [data-persona="rot"] .gallery-arrow,
 [data-persona="rot"] .gallery-count {
