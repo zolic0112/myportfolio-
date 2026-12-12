@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { cmsEnabled } from "@/lib/cms";
+import ImageCompressor from "./ImageCompressor";
 import KeystaticApp from "./keystatic";
 
 export default function KeystaticLayout() {
@@ -7,6 +8,7 @@ export default function KeystaticLayout() {
   return (
     <html lang="zh-Hant">
       <body>
+        <ImageCompressor />
         <KeystaticApp />
       </body>
     </html>
