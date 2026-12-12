@@ -88,8 +88,7 @@ async function translateSentence(text, from, lang) {
   return out;
 }
 
-// Sentences (and bullet lines) of one paragraph. Runs of two or more spaces
-// count as breaks too: pasted text often uses them between paragraphs.
+// Sentences (and bullet lines) of one paragraph.
 const sentences = (para) =>
   para
     .split(/(?<=[。！？!?；;])\s*|(?<=[.](?=\s))\s+|\s{2,}|\s*\n\s*|\s+(?=[\u{1F300}-\u{1FAFF}☀-➿])/u)
@@ -100,21 +99,25 @@ const sentences = (para) =>
  * Translate one piece of text (Chinese, possibly mixed with English) into
  * `lang`. Chinese sentences go from Chinese; English-only sentences go from
  * English, and stay as they are for English. When the text is written in
- * both languages (a sizeable share of it in English-only sentences: the
- * author's own English version), English gets just that English, and the
- * other languages are translated from just the Chinese, so nothing appears
- * twice.
+ * both languages (English-only sentences making up 40% or more of it, a
+ * Chinese character counting as 2.5 letters: the author's own English
+ * version), English gets just that English,
+ * and the other languages are translated from just the Chinese, so nothing
+ * appears twice.
  */
 async function translateText(text, lang) {
+  // blank lines, and runs of spaces in pasted text, are paragraph breaks
   const paras = text
-    .split(/\n\s*\n/)
+    .split(/\n\s*\n|[ \t\u3000]{2,}/)
     .map((p) => sentences(p))
     .filter((p) => p.length);
   const all = paras.flat();
-  const chars = (xs) => xs.reduce((n, x) => n + x.replace(/\s/g, "").length, 0);
+  // how much text, with a Chinese character worth about 2.5 Latin letters
+  const weight = (xs) => xs.reduce((n, x) => n + x.replace(/\s/g, "").replace(/[\u3400-\u9fff]/g, "xx.").length, 0);
   const latinOnly = all.filter((x) => LETTER.test(x) && !CJK.test(x));
   const withCjk = all.filter((x) => CJK.test(x));
-  const bilingual = withCjk.length > 0 && latinOnly.length > 0 && chars(latinOnly) >= 0.3 * chars(all);
+  // a real second version: English-only sentences carrying a good share of the text
+  const bilingual = withCjk.length > 0 && latinOnly.length > 0 && weight(latinOnly) >= 0.4 * weight(all);
 
   const out = [];
   for (const para of paras) {
